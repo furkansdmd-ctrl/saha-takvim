@@ -564,7 +564,8 @@
 
     <!-- GİRİŞ EKRANI -->
     <div id="login-screen">
-        <div class="login-card">
+        <div id="auth-checking" style="color:#e6ecf3; font-size:14px; text-align:center;">Oturum kontrol ediliyor...</div>
+        <div class="login-card hidden" id="login-card">
             <div class="login-header">
                 <div class="brand-box center">
                     <div class="logo-slot" style="color: var(--text-main);"></div>
@@ -582,6 +583,7 @@
             <button class="btn-primary" id="login-btn" onclick="handleLogin()">Giriş Yap</button>
             <button class="btn-secondary btn-sm" style="width:100%; margin-top:10px;" onclick="forgotPassword()">Şifremi unuttum</button>
             <p id="login-error" style="color: var(--danger); margin-top: 10px; font-size: 12px; text-align: center;"></p>
+            <button class="btn-secondary btn-sm hidden" id="retry-btn" style="width:100%; margin-top:10px;" onclick="location.reload()">Tekrar Dene</button>
         </div>
     </div>
 
@@ -859,6 +861,7 @@
         let rolesData = {};
         let currentUid = null;
         let listenersStarted = false;
+        let appEntered = false;
         let initialNotifLoaded = false;
         let lastSeenNotifTimestamp = Number(localStorage.getItem('saha_last_notif_ts') || 0);
 
@@ -901,51 +904,110 @@
             updateNotifPermissionButton();
 
             if (auth) {
+                try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { console.warn(e); }
                 initAuth();
             } else {
+                showLoginForm(false);
                 document.getElementById('login-error').innerText = "Firebase başlatılamadı. Bağlantı ayarlarını kontrol edin.";
             }
         };
 
+        function showLoginForm(showRetry) {
+            document.getElementById('auth-checking').classList.add('hidden');
+            document.getElementById('login-card').classList.remove('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('retry-btn').classList.toggle('hidden', !showRetry);
+        }
+
+        function enterApp(user, profile) {
+            currentUid = user.uid;
+            currentUserRole = profile.role;
+            currentUserLabel = profile.name || user.email;
+            appEntered = true;
+
+            document.getElementById('login-error').innerText = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('role-badge').innerText =
+                currentUserLabel + (currentUserRole === 'admin' ? ' · Yönetici' : ' · Üye');
+            document.getElementById('loc-username').value = currentUserLabel;
+
+            if (currentUserRole === 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+            }
+
+            startRealtimeListeners();
+        }
+
+        function withTimeout(promise, ms) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject({ code: 'timeout' }), ms))
+            ]);
+        }
+
+        function isValidRole(profile) {
+            return !!profile && (profile.role === 'admin' || profile.role === 'member');
+        }
+
         function initAuth() {
+            let resolved = false;
+            // Oturum bilgisi 6 sn içinde gelmezse giriş formunu göster.
+            setTimeout(() => { if (!resolved) showLoginForm(false); }, 6000);
+
             auth.onAuthStateChanged(async (user) => {
+                resolved = true;
+
                 if (!user) {
-                    document.getElementById('login-screen').classList.remove('hidden');
+                    try { localStorage.removeItem('saha_profile'); } catch (e) {}
+                    showLoginForm(false);
                     return;
                 }
 
-                try {
-                    const snap = await db.ref('roles/' + user.uid).once('value');
-                    const profile = snap.val();
+                // Daha önce giriş yapılmışsa uygulamayı bekletmeden aç (yetki arka planda doğrulanır).
+                let cached = null;
+                try { cached = JSON.parse(localStorage.getItem('saha_profile') || 'null'); } catch (e) {}
+                if (cached && cached.uid === user.uid && isValidRole(cached) && !appEntered) {
+                    enterApp(user, cached);
+                }
 
-                    if (!profile || (profile.role !== 'admin' && profile.role !== 'member')) {
+                try {
+                    const profile = await withTimeout(
+                        db.ref('roles/' + user.uid).once('value').then(s => s.val()), 12000);
+
+                    if (!isValidRole(profile)) {
+                        try { localStorage.removeItem('saha_profile'); } catch (e) {}
                         await auth.signOut();
                         document.getElementById('login-error').innerText =
-                            "Bu hesaba henüz erişim yetkisi verilmemiş. Yöneticinizle iletişime geçin.";
+                            "Bu hesaba erişim yetkisi verilmemiş veya kaldırılmış. Yöneticinizle iletişime geçin.";
+                        showLoginForm(false);
                         return;
                     }
 
-                    currentUid = user.uid;
-                    currentUserRole = profile.role;
-                    currentUserLabel = profile.name || user.email;
+                    try {
+                        localStorage.setItem('saha_profile', JSON.stringify({ uid: user.uid, role: profile.role, name: profile.name || '' }));
+                    } catch (e) {}
 
-                    document.getElementById('login-error').innerText = '';
-                    document.getElementById('login-password').value = '';
-                    document.getElementById('login-screen').classList.add('hidden');
-                    document.getElementById('role-badge').innerText =
-                        currentUserLabel + (currentUserRole === 'admin' ? ' · Yönetici' : ' · Üye');
-                    document.getElementById('loc-username').value = currentUserLabel;
-
-                    if (currentUserRole === 'admin') {
-                        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+                    if (!appEntered) {
+                        enterApp(user, profile);
+                    } else if (currentUserRole !== profile.role) {
+                        location.reload(); // yetki değişmiş, ekranı yenile
                     }
-
-                    startRealtimeListeners();
                 } catch (err) {
                     console.error(err);
-                    await auth.signOut();
-                    document.getElementById('login-error').innerText =
-                        "Veritabanına erişilemedi. İnternet bağlantısını ve veritabanı kurallarını kontrol edin.";
+                    const denied = err && (err.code === 'PERMISSION_DENIED' || (err.message && err.message.indexOf('PERMISSION_DENIED') !== -1));
+                    if (denied) {
+                        try { localStorage.removeItem('saha_profile'); } catch (e) {}
+                        await auth.signOut();
+                        document.getElementById('login-error').innerText =
+                            "Veritabanı erişimi reddedildi. Yöneticinizle iletişime geçin.";
+                        showLoginForm(false);
+                    } else if (!appEntered) {
+                        // Bağlantı sorunu: oturumu SİLME, sadece tekrar denemeyi öner.
+                        document.getElementById('login-error').innerText =
+                            "Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.";
+                        showLoginForm(true);
+                    }
                 }
             });
         }
