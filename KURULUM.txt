@@ -1,0 +1,44 @@
+SAHA TAKVİM - KURULUM REHBERİ
+=============================
+
+Bu klasördeki index.html, her kullanıcının kendi e-posta ve şifresiyle girdiği
+(Firebase Authentication) sürümdür. Eski sürümdeki düz metin şifreler kaldırıldı.
+
+1) FIREBASE PROJESİ
+   - console.firebase.google.com adresinde projenizi açın.
+   - Proje ayarları (dişli simgesi) -> Genel -> "Web uygulaması" ekleyin veya mevcut olanı açın.
+   - Gösterilen "firebaseConfig" bilgilerini index.html içindeki firebaseConfig bloğuna yapıştırın
+     (apiKey, authDomain, databaseURL, projectId, storageBucket, messagingSenderId, appId).
+
+2) E-POSTA/ŞİFRE GİRİŞİNİ AÇIN
+   - Build -> Authentication -> Başlayın -> Sign-in method -> "E-posta/Şifre" -> Etkinleştir -> Kaydet.
+
+3) VERİTABANI KURALLARINI YAPIŞTIRIN
+   - Build -> Realtime Database -> (yoksa Veritabanı oluştur, "kilitli modda başlat" seçin).
+   - Kurallar sekmesine database.rules.json dosyasının İÇİNDEKİ TÜM METNİ yapıştırıp "Yayınla"ya basın.
+
+4) ESKİ ŞİFRELERİ SİLİN
+   - Realtime Database -> Veri sekmesinde "auth" adlı bir düğüm varsa (eski sürümden kalan düz metin şifreler),
+     üzerine gelip silin. Eski şifreleri artık hiçbir yerde kullanmayın.
+
+5) İLK YÖNETİCİYİ OLUŞTURUN (yalnızca bir kez)
+   a) Authentication -> Users -> "Kullanıcı ekle": e-posta ve şifre girin. Oluşan kullanıcının
+      "Kullanıcı UID" değerini kopyalayın.
+   b) Realtime Database -> Veri: kök düğümde "+" ile "roles" adlı düğüm ekleyin; içine UID adıyla bir alt düğüm,
+      onun içine şu üç alanı ekleyin:
+         role  = admin
+         name  = Adınız Soyadınız
+         email = az önce girdiğiniz e-posta
+   (Konsol kuralları aşabildiği için bu adım çalışır.)
+
+6) YAYINLAMA
+   - Klasörün tamamını app.netlify.com/drop adresine sürükleyin. Çıkan https adresi uygulamanızdır.
+   - Telefona kurma: iPhone Safari -> Paylaş -> Ana Ekrana Ekle. Android Chrome -> Uygulamayı yükle.
+
+7) DİĞER KULLANICILAR
+   - Yönetici olarak girin -> "Kullanıcılar" sekmesi -> ad, e-posta, geçici şifre ve yetki (Üye/Yönetici) girin.
+   - 3 yönetici + 13 üye hesabını buradan açabilirsiniz. Herkes "Şifremi Değiştir" ile kendi şifresini belirler.
+   - Erişimi kaldırılan kişi artık hiçbir veri göremez.
+
+NOT: Ayarlar değiştiğinde Netlify'a klasörü yeniden yükleyin. Uygulama güncellemelerinde
+telefonlarda bir kez kapatıp açmak gerekebilir.

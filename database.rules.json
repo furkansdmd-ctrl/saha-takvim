@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "roles": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['role', 'name']) && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'member')"
+      }
+    },
+
+    "events": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
+      "$eventId": {
+        ".validate": "newData.hasChildren(['date', 'time', 'title'])"
+      }
+    },
+
+    "notifications": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
+    },
+
+    "locations": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && ((auth.uid === $uid && root.child('roles').child(auth.uid).exists()) || root.child('roles').child(auth.uid).child('role').val() === 'admin')"
+      }
+    }
+  }
+}
