@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#132642">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Saha Takvim">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <title>A PARTİ | Saha Koordinasyon & Takvim Sistemi</title>
+    <style>
+        :root {
+            --bg-main: #eef1f5;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-sidebar: #132642;
+            --bg-sidebar-hover: rgba(255, 255, 255, 0.07);
+            --text-main: #182230;
+            --text-muted: #5c6b7f;
+            --text-sidebar: #e6ecf3;
+            --border-color: #d6dde6;
+            --border-sidebar: rgba(255, 255, 255, 0.1);
+            --primary: #1b365d;
+            --primary-hover: #112440;
+            --accent: #cfd8e3;
+            --danger: #b91c1c;
+            --danger-hover: #991b1b;
+            --success: #15803d;
+            --success-hover: #166534;
+            --info: #1d4ed8;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #0e1726;
+            --bg-card: #152236;
+            --bg-subtle: #101b2c;
+            --bg-sidebar: #09111d;
+            --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+            --text-main: #e6edf5;
+            --text-muted: #93a3b8;
+            --text-sidebar: #dce4ee;
+            --border-color: #263852;
+            --border-sidebar: rgba(255, 255, 255, 0.08);
+            --primary: #2b4f81;
+            --primary-hover: #213e66;
+            --accent: #9fb3c8;
+            --warning-bg: #3b2f13;
+            --warning-text: #fcd34d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* KURUMSAL LOGO ALANI */
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-box.center {
+            justify-content: center;
+        }
+        .brand-logo-img {
+            max-height: 40px;
+            max-width: 150px;
+            object-fit: contain;
+            display: block;
+        }
+        .login-card .brand-logo-img {
+            max-height: 54px;
+            max-width: 200px;
+        }
+
+        /* GİRİŞ EKRANI */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background-color: #0e1b2e;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 390px;
+            padding: 32px 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        }
+        .login-header {
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .login-caption {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* FORMLAR & BUTONLAR */
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], select, textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        .checkbox-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .checkbox-row span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        button {
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            width: 100%;
+            padding: 10px 16px;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+            width: auto;
+        }
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #ffffff;
+        }
+        .btn-success:hover {
+            background: var(--success-hover);
+        }
+        .btn-info {
+            background: var(--bg-subtle);
+            color: var(--info);
+            border: 1px solid var(--border-color);
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 6px;
+        }
+        .btn-info:hover {
+            border-color: var(--info);
+        }
+
+        /* SOL MENÜ */
+        .sidebar {
+            width: 256px;
+            background: var(--bg-sidebar);
+            color: var(--text-sidebar);
+            border-right: 1px solid var(--border-sidebar);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .sidebar-top {
+            padding: 20px 18px;
+            border-bottom: 1px solid var(--border-sidebar);
+        }
+        .role-pill {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 4px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-sidebar);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 10px 0;
+            flex: 1;
+        }
+        .nav-item {
+            padding: 12px 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-sidebar);
+            border-left: 3px solid transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .nav-item:hover {
+            background: var(--bg-sidebar-hover);
+        }
+        .nav-item.active {
+            background: var(--bg-sidebar-hover);
+            border-left-color: #ffffff;
+            font-weight: 600;
+        }
+        .nav-badge {
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+        .sidebar-bottom {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border-sidebar);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-sidebar);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* ANA İÇERİK ALANI */
+        .main-content {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+            max-width: 1180px;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .page-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .page-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .date-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .date-control label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .date-control input[type="date"] {
+            width: auto;
+        }
+
+        /* CANLI BİLDİRİM TOAST BANDI */
+        #live-toast {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            max-width: 360px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+            z-index: 9500;
+            display: none;
+        }
+        .toast-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+        .toast-body {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* KARTLAR & IZGARALAR */
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+        }
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-main);
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        /* TAKVİM SATIRLARI */
+        .event-row {
+            display: flex;
+            gap: 16px;
+            padding: 14px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--primary);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        .event-time {
+            min-width: 78px;
+            text-align: center;
+            padding: 7px 8px;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .event-time span {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .event-body {
+            flex: 1;
+        }
+        .event-heading {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .event-submeta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .event-notes {
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-main);
+        }
+
+        /* KONUM & ŞİFRE & BİLDİRİM SATIRLARI */
+        .list-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 14px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .list-row:last-child {
+            margin-bottom: 0;
+        }
+        .row-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .row-stamp {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-left: 6px;
+        }
+        .row-detail {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .row-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .code-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-sidebar);
+            }
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0;
+            }
+            .nav-item {
+                flex: 1;
+                justify-content: center;
+                gap: 6px;
+                border-left: none;
+                border-bottom: 2px solid transparent;
+                white-space: nowrap;
+                padding: 11px 14px;
+            }
+            .nav-item.active {
+                border-bottom-color: #ffffff;
+            }
+            .main-content {
+                padding: 18px 16px;
+            }
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* =====================================================
+           KURUMSAL TASARIM GELİŞTİRMELERİ & YENİ ÖZELLİK STİLLERİ
+           ===================================================== */
+        :root {
+            --gold: #c8a24a;
+            --shadow-sm: 0 1px 2px rgba(16, 32, 56, 0.06), 0 6px 18px rgba(16, 32, 56, 0.07);
+            --alert: #dc2626;
+        }
+        .muted { color: var(--text-muted); font-size: 13px; }
+
+        .sidebar { background: linear-gradient(180deg, #17335f 0%, #0d1c33 100%); }
+        [data-theme="dark"] .sidebar { background: linear-gradient(180deg, #0d1a2d 0%, #070e19 100%); }
+        .sidebar-top { border-top: 3px solid var(--gold); }
+        .nav-item.active { border-left-color: var(--gold); }
+        .panel-card, .event-row { box-shadow: var(--shadow-sm); }
+        .event-row { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .event-row:hover { transform: translateY(-1px); }
+        .page-header { border-bottom: 2px solid var(--border-color); }
+        .page-header h2 { color: var(--primary); }
+        [data-theme="dark"] .page-header h2 { color: var(--text-main); }
+        .panel-title { padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #285086); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        #login-screen { background: radial-gradient(circle at 20% 10%, #1f4073 0%, #0e1b2e 55%, #070f1b 100%); }
+        .login-card { border-top: 4px solid var(--gold); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4); }
+
+        /* ÜST BANNER */
+        .hero {
+            position: relative; overflow: hidden; border-radius: 10px; padding: 22px 24px; margin-bottom: 18px;
+            color: #ffffff; border-bottom: 3px solid var(--gold); box-shadow: var(--shadow-sm);
+            background: linear-gradient(120deg, #12294a 0%, #1f4378 60%, #2b5a9a 100%);
+            background-size: cover; background-position: center;
+        }
+        .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 18, 34, 0.82), rgba(8, 18, 34, 0.25)); }
+        .hero > * { position: relative; }
+        .hero h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+        .hero p { font-size: 13px; margin-top: 4px; opacity: 0.85; }
+
+        /* ÖNEMLİ ETKİNLİK UYARILARI */
+        @keyframes impBlink {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); background: var(--bg-card); }
+            50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); background: rgba(220, 38, 38, 0.13); }
+        }
+        @keyframes bannerBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .event-row.important { border-left: 5px solid var(--alert); border-color: var(--alert); animation: impBlink 1.2s infinite; }
+        .badge-important {
+            display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 4px; vertical-align: middle;
+            background: var(--alert); color: #ffffff; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+        }
+        #important-banner { margin-bottom: 16px; }
+        .important-banner-item {
+            display: flex; align-items: center; gap: 10px; padding: 11px 14px; margin-bottom: 6px; border-radius: 8px;
+            background: linear-gradient(90deg, #b91c1c, #dc2626); color: #ffffff; font-size: 13px; cursor: pointer;
+            animation: bannerBlink 1.1s infinite;
+        }
+        .imp-dot { width: 10px; height: 10px; border-radius: 50%; background: #ffffff; flex-shrink: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            .event-row.important, .important-banner-item { animation: none; }
+        }
+
+        /* KATILIM (RSVP) */
+        .event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+        .btn-yes, .btn-no, .btn-wa, .btn-toggle {
+            background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color);
+            padding: 6px 12px; font-size: 12px;
+        }
+        .btn-yes:hover { border-color: var(--success); }
+        .btn-no:hover { border-color: var(--danger); }
+        .btn-yes.active { background: var(--success); color: #ffffff; border-color: var(--success); }
+        .btn-no.active { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+        .btn-toggle.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+        .btn-wa { background: #25d366; color: #073b1c; border-color: #25d366; }
+        .btn-wa:hover { background: #1fb457; }
+        .rsvp-count { font-size: 12px; color: var(--text-muted); }
+
+        /* KATILIM RAPORU */
+        .rsvp-summary { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
+        .donut { width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .donut-hole {
+            width: 84px; height: 84px; border-radius: 50%; background: var(--bg-card);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .donut-hole b { font-size: 20px; }
+        .donut-hole span { font-size: 11px; color: var(--text-muted); }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(90px, 1fr)); gap: 10px; flex: 1; min-width: 260px; }
+        .stat-box { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; text-align: center; }
+        .stat-box b { display: block; font-size: 22px; }
+        .stat-box span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+        .stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--border-color); margin: 8px 0; }
+        .seg.yes { background: var(--success); }
+        .seg.no { background: var(--danger); }
+        .seg.none { background: transparent; }
+        .legend { font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 14px; }
+        .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+        .who { margin-top: 8px; font-size: 13px; }
+        .who summary { cursor: pointer; font-weight: 600; }
+        .who div { padding: 8px 4px 2px; line-height: 1.6; color: var(--text-muted); }
+
+        /* SOSYAL MEDYA */
+        .social-card { border-left: 4px solid var(--gold); }
+        .social-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+        .platform-chip {
+            display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-muted);
+        }
+        .social-stats { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+        @media (max-width: 768px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .hero { padding: 16px; }
+        }
+
+
+        /* =====================================================
+           CANLI & KURUMSAL TEMA (v2)
+           ===================================================== */
+        :root {
+            --c-blue: #2563eb; --c-indigo: #4f46e5; --c-teal: #0d9488;
+            --c-amber: #f59e0b; --c-coral: #ef4444; --c-green: #16a34a;
+            --primary: #1e3a8a; --primary-hover: #172c6b;
+        }
+        body { background: linear-gradient(135deg, #e8effc 0%, #f3f6fc 45%, #fdf5e6 100%); background-attachment: fixed; }
+        [data-theme="dark"] body, body[data-theme="dark"] { background: linear-gradient(135deg, #0b1424, #0e1a30 60%, #14122b); }
+
+        .sidebar { background: linear-gradient(190deg, #1e3a8a 0%, #142a63 45%, #0b1738 100%); box-shadow: 4px 0 24px rgba(15, 30, 80, 0.25); }
+        .sidebar-top { border-top: 4px solid var(--c-amber); background: rgba(255, 255, 255, 0.04); }
+        .role-pill { background: linear-gradient(90deg, var(--c-amber), #fbbf24); color: #3b2a00; border: none; font-weight: 700; }
+        .nav-item { margin: 3px 10px; border-radius: 8px; border-left: none; padding: 11px 12px; }
+        .nav-item::before { margin-right: 10px; font-size: 15px; }
+        .nav-item > span:first-child { flex: 1; }
+        .nav-item:nth-child(1)::before { content: "📅"; }
+        .nav-item:nth-child(2)::before { content: "📍"; }
+        .nav-item:nth-child(3)::before { content: "🔔"; }
+        .nav-item:nth-child(4)::before { content: "📱"; }
+        .nav-item:nth-child(5)::before { content: "➕"; }
+        .nav-item:nth-child(6)::before { content: "📊"; }
+        .nav-item:nth-child(7)::before { content: "👥"; }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
+        .nav-item.active { background: linear-gradient(90deg, rgba(245, 158, 11, 0.95), rgba(251, 191, 36, 0.85)); color: #2b1d00; border-left: none; font-weight: 700; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); }
+
+        .hero {
+            padding: 30px 28px; border-radius: 14px; border-bottom: 4px solid var(--c-amber);
+            background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #0d9488 100%);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+        .hero::before { background: radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.22), transparent 45%), linear-gradient(90deg, rgba(8, 18, 50, 0.55), rgba(8, 18, 50, 0.05)); }
+        .hero::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(245, 158, 11, 0.28); }
+        .hero h1 { font-size: 24px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+        .hero p { font-size: 14px; opacity: 0.95; }
+
+        .page-header { border-bottom: none; padding-bottom: 6px; position: relative; }
+        .page-header::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 90px; height: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--c-amber), var(--c-coral)); }
+        .page-header h2 { font-size: 21px; color: var(--primary); }
+
+        .panel-card { border: none; border-top: 4px solid var(--c-blue); border-radius: 12px; box-shadow: 0 6px 22px rgba(30, 58, 138, 0.1); }
+        .panel-card.social-card { border-top-color: var(--c-teal); border-left: none; }
+        .panel-title { border-bottom: none; font-size: 15px; color: var(--primary); }
+        [data-theme="dark"] .panel-title { color: #bcd0ff; }
+
+        .event-row { border: none; border-left: 6px solid var(--c-blue); border-radius: 12px; box-shadow: 0 6px 20px rgba(30, 58, 138, 0.1); }
+        .event-row:nth-child(3n+2) { border-left-color: var(--c-teal); }
+        .event-row:nth-child(3n+3) { border-left-color: var(--c-amber); }
+        .event-time { background: linear-gradient(135deg, var(--c-blue), var(--c-indigo)); color: #ffffff; border: none; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35); }
+        .event-time span { color: rgba(255, 255, 255, 0.8); }
+        .event-row.important { border-left-color: var(--alert); }
+        .event-row.important .event-time { background: linear-gradient(135deg, #dc2626, #f97316); }
+
+        button { border-radius: 8px; }
+        button:hover { transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, var(--c-blue), var(--c-indigo)); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3); }
+        .btn-success { background: linear-gradient(135deg, #16a34a, #0d9488); }
+        .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .btn-yes { border-color: #86efac; color: #166534; background: #f0fdf4; font-weight: 700; }
+        .btn-no { border-color: #fca5a5; color: #991b1b; background: #fef2f2; font-weight: 700; }
+        .btn-yes.active { background: linear-gradient(135deg, #16a34a, #22c55e); color: #ffffff; }
+        .btn-no.active { background: linear-gradient(135deg, #dc2626, #f87171); color: #ffffff; }
+        .btn-toggle.active { background: linear-gradient(135deg, var(--c-teal), var(--c-green)); border-color: var(--c-teal); }
+        .btn-wa { background: linear-gradient(135deg, #25d366, #128c7e); color: #ffffff; border: none; }
+        .btn-info { background: #eff6ff; border-color: #bfdbfe; }
+
+        .stat-box { border: none; color: #0f172a; }
+        .stat-box:nth-child(1) { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+        .stat-box:nth-child(2) { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
+        .stat-box:nth-child(3) { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+        .stat-box:nth-child(4) { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .stat-box span { color: #334155; }
+        .stat-box b { font-size: 26px; }
+        .donut { box-shadow: 0 8px 22px rgba(37, 99, 235, 0.25); }
+        .seg.yes { background: linear-gradient(90deg, #16a34a, #4ade80); }
+        .seg.no { background: linear-gradient(90deg, #dc2626, #f87171); }
+        .stack { height: 16px; }
+        .platform-chip { background: linear-gradient(90deg, #fdf2f8, #eef2ff); border-color: #c7d2fe; color: #4338ca; }
+        .list-row { border-radius: 10px; }
+
+        #login-screen { background: radial-gradient(circle at 15% 15%, #2563eb 0%, #1e3a8a 38%, #0b1738 80%); }
+        .login-card { border-top: 5px solid var(--c-amber); border-radius: 14px; }
+        #live-toast { border-left-color: var(--c-amber); border-radius: 10px; }
+
+        /* v3: yoklama, anket, dışa aktarım */
+        .nav-item:nth-child(5)::before { content: "🗳️"; }
+        .nav-item:nth-child(6)::before { content: "➕"; }
+        .nav-item:nth-child(7)::before { content: "📊"; }
+        .nav-item:nth-child(8)::before { content: "👥"; }
+        .btn-here { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff; border: none; padding: 6px 12px; font-size: 12px; }
+        .verified-chip { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .poll-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .btn-poll { text-align: left; padding: 11px 14px; font-size: 14px; background: var(--bg-subtle); color: var(--text-main); border: 2px solid var(--border-color); }
+        .btn-poll:hover:not(:disabled) { border-color: var(--c-blue); }
+        .btn-poll.active { background: linear-gradient(135deg, var(--c-blue), var(--c-indigo)); color: #ffffff; border-color: transparent; }
+        .btn-poll:disabled { opacity: 0.65; cursor: not-allowed; }
+        .poll-result { margin-bottom: 10px; }
+        .export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .btn-excel { background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; border: none; }
+        .btn-pdf { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #ffffff; border: none; }
+    </style>
+</head>
+<body>
+
+    <!-- A PARTİ KURUMSAL ANAHTAR & AMBLEM ŞABLONU -->
+    <template id="apart-emblem-template">
+        <svg viewBox="0 0 240 78" width="168" height="54" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Parti Logosu">
+            <circle cx="46" cy="22" r="14" fill="none" stroke="currentColor" stroke-width="3.6"/>
+            <text x="46" y="20" text-anchor="middle" fill="currentColor" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="800">A</text>
+            <text x="46" y="28.5" text-anchor="middle" fill="currentColor" font-family="Segoe UI, Arial, sans-serif" font-size="5.6" font-weight="700" letter-spacing="0.4">PARTİ</text>
+            <line x1="46" y1="36" x2="46" y2="67" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="46" y1="53" x2="55" y2="53" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+            <line x1="46" y1="62" x2="55" y2="62" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+            <line x1="82" y1="11" x2="82" y2="67" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3"/>
+            <path d="M115 15 L97 53 H105.5 L109 45 H121 L124.5 53 H133 Z M115 27.5 L118.8 37.5 H111.2 Z" fill="currentColor"/>
+            <text x="115" y="67" text-anchor="middle" fill="currentColor" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.5">PARTİ</text>
+        </svg>
+    </template>
+
+    <!-- CANLI BİLDİRİM UYARI KUTUSU -->
+    <div id="live-toast">
+        <div class="toast-title" id="toast-title">Yeni Bildirim</div>
+        <div class="toast-body" id="toast-body"></div>
+    </div>
+
+    <!-- GİRİŞ EKRANI -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand-box center">
+                    <div class="logo-slot" style="color: var(--text-main);"></div>
+                </div>
+            </div>
+            <p class="login-caption">Saha Koordinasyon & Takvim Sistemi — E-posta ve şifrenizle giriş yapın.</p>
+            <div class="form-group">
+                <label for="login-email">E-posta</label>
+                <input type="email" id="login-email" placeholder="ornek@eposta.com" autocomplete="username" onkeypress="if(event.key==='Enter') handleLogin()">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Şifre</label>
+                <input type="password" id="login-password" placeholder="Şifrenizi girin" autocomplete="current-password" onkeypress="if(event.key==='Enter') handleLogin()">
+            </div>
+            <button class="btn-primary" id="login-btn" onclick="handleLogin()">Giriş Yap</button>
+            <button class="btn-secondary btn-sm" style="width:100%; margin-top:10px;" onclick="forgotPassword()">Şifremi unuttum</button>
+            <p id="login-error" style="color: var(--danger); margin-top: 10px; font-size: 12px; text-align: center;"></p>
+        </div>
+    </div>
+
+    <!-- SOL MENÜ -->
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="brand-box">
+                <div class="logo-slot" style="color: var(--text-sidebar);"></div>
+            </div>
+            <span id="role-badge" class="role-pill">Oturum Bekleniyor</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('calendar-tab', this)">
+                <span>Günlük Takvim</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('location-tab', this)">
+                <span>Canlı Konumlar</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('notifications-tab', this)">
+                <span>Bildirimler</span>
+                <span id="notif-badge" class="nav-badge hidden">0</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('social-tab', this)">
+                <span>Sosyal Medya</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('poll-tab', this)">
+                <span>Anketler</span>
+            </li>
+            <li class="nav-item admin-only hidden" onclick="switchTab('admin-tab', this)">
+                <span>Program Ekle</span>
+            </li>
+            <li class="nav-item admin-only hidden" onclick="switchTab('rsvp-tab', this)">
+                <span>Katılım Raporu</span>
+            </li>
+            <li class="nav-item admin-only hidden" onclick="switchTab('security-tab', this)">
+                <span>Kullanıcılar</span>
+            </li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button class="btn-ghost" onclick="toggleTheme()">Görünüm Modu</button>
+            <button class="btn-ghost" onclick="changeMyPassword()">Şifremi Değiştir</button>
+            <button class="btn-danger" onclick="logout()">Çıkış Yap</button>
+        </div>
+    </aside>
+
+    <!-- ANA İÇERİK -->
+    <main class="main-content">
+
+        <!-- SEKME 1: TAKVİM -->
+        <section id="calendar-tab">
+            <div class="hero">
+                <h1>Saha Koordinasyon &amp; Takvim Sistemi</h1>
+                <p>Program, katılım, paylaşım ve duyurular tek ekranda</p>
+            </div>
+            <div id="important-banner"></div>
+            <div class="page-header">
+                <div>
+                    <h2>Günlük Program Takvimi</h2>
+                    <p>Yetkililer tarafından oluşturulan gün ve saat bazlı saha planı</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-secondary btn-sm" id="perm-notif-btn" onclick="requestNotifPermission()">Bildirim İznini Aç</button>
+                    <div class="date-control">
+                        <label for="selected-date">Tarih</label>
+                        <input type="date" id="selected-date" onchange="renderEvents()">
+                    </div>
+                </div>
+            </div>
+
+            <div id="events-container">
+                <div class="panel-card"><p style="color: var(--text-muted); font-size: 13px;">Kayıtlar yükleniyor...</p></div>
+            </div>
+        </section>
+
+        <!-- SEKME 2: CANLI KONUM PAYLAŞIMI -->
+        <section id="location-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Canlı Saha Konumları</h2>
+                    <p>Ekip üyelerinin anlık konum ve durum bildirimleri</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Konum ve Durum Bildirimi</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="loc-username">Ad Soyad</label>
+                        <input type="text" id="loc-username" placeholder="Adınız ve soyadınız">
+                    </div>
+                    <div class="form-group">
+                        <label for="loc-note">Durum / Bölge Notu</label>
+                        <input type="text" id="loc-note" placeholder="Örn: Merkez ilçe saha çalışması">
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <button class="btn-success" id="share-loc-btn" onclick="shareLocation()">Konumu Paylaş</button>
+                    <span id="loc-status" style="font-size: 12px; color: var(--text-muted);"></span>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Son Konum Bildirimleri</div>
+                <div id="locations-container">
+                    <p style="color: var(--text-muted); font-size: 13px;">Henüz konum kaydı bulunmuyor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 3: BİLDİRİMLER -->
+        <section id="notifications-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Sistem ve Saha Bildirimleri</h2>
+                    <p>Yöneticiler tarafından üyelere gönderilen güncel duyuru ve plan bildirimleri</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-secondary btn-sm" onclick="requestNotifPermission()">Tarayıcı Bildirimini Aç</button>
+                    <button class="btn-danger admin-only hidden" onclick="clearNotifications()">Geçmişi Temizle</button>
+                </div>
+            </div>
+
+            <!-- SADECE YÖNETİCİ İÇİN HIZLI BİLDİRİM GÖNDERME -->
+            <div class="panel-card admin-only hidden">
+                <div class="panel-title">Üyelere Duyuru / Bildirim Gönder</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="notif-custom-title">Bildirim Başlığı</label>
+                        <input type="text" id="notif-custom-title" placeholder="Örn: Toplantı saati güncellendi">
+                    </div>
+                    <div class="form-group">
+                        <label for="notif-custom-msg">Bildirim Mesajı</label>
+                        <input type="text" id="notif-custom-msg" placeholder="Örn: Saat 15:00'te ilçe binasında toplanıyoruz.">
+                    </div>
+                </div>
+                <button class="btn-primary btn-sm" onclick="sendCustomNotification()">Bildirimi Yayınla</button>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Bildirim Geçmişi</div>
+                <div id="notifications-container">
+                    <p style="color: var(--text-muted); font-size: 13px;">Henüz bildirim bulunmuyor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 4: YÖNETİCİ PROGRAM EKLEME -->
+        <section id="admin-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Yeni Program Kaydı</h2>
+                    <p>Kaydedilen planlar tüm kullanıcı ekranlarında eşzamanlı görünür</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="ev-date">Tarih</label>
+                        <input type="date" id="ev-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="ev-time">Başlangıç Saati</label>
+                        <input type="time" id="ev-time" value="09:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="ev-end-time">Bitiş Saati</label>
+                        <input type="time" id="ev-end-time" value="11:00">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="ev-title">Program Başlığı</label>
+                        <input type="text" id="ev-title" placeholder="Örn: Kurum ziyareti veya toplantı">
+                    </div>
+                    <div class="form-group">
+                        <label for="ev-location">Yer / Adres</label>
+                        <input type="text" id="ev-location" placeholder="Örn: İlçe başkanlığı veya saha noktası">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ev-desc">Açıklama ve Görev Notu</label>
+                    <textarea id="ev-desc" rows="3" placeholder="Program detayları ve katılacak ekip bilgisi"></textarea>
+                </div>
+
+                <label class="checkbox-row" for="ev-send-notif">
+                    <input type="checkbox" id="ev-send-notif" checked>
+                    <span>Kaydederken diğer üyelere anlık bildirim gönder</span>
+                </label>
+
+                <label class="checkbox-row" for="ev-important">
+                    <input type="checkbox" id="ev-important">
+                    <span>ÖNEMLİ etkinlik (üyelerde yanıp sönen uyarı olarak görünür)</span>
+                </label>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                    <button type="button" class="btn-secondary btn-sm" onclick="useMyLocationForEvent()">Bulunduğum Konumu Etkinliğe Ekle</button>
+                    <span id="ev-coord-status" class="muted"></span>
+                </div>
+                <button class="btn-primary" onclick="addEvent()">Programı Kaydet</button>
+            </div>
+        </section>
+
+        <!-- SEKME 5: KULLANICI YÖNETİMİ (SADECE YÖNETİCİLER) -->
+        <section id="security-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Kullanıcı ve Yetki Yönetimi</h2>
+                    <p>Herkesin kendi e-posta ve şifresi vardır; yöneticiler kullanıcı ekleyebilir, yetki verebilir veya erişimi kaldırabilir</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Yeni Kullanıcı Ekle</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="new-user-name">Ad Soyad</label>
+                        <input type="text" id="new-user-name" placeholder="Örn: Ahmet Yılmaz">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-user-email">E-posta</label>
+                        <input type="email" id="new-user-email" placeholder="ornek@eposta.com" autocomplete="off">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="new-user-pass">Geçici Şifre (en az 8 karakter)</label>
+                        <input type="text" id="new-user-pass" placeholder="Kişiye iletin; sonra kendisi değiştirebilir" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-user-role">Yetki</label>
+                        <select id="new-user-role">
+                            <option value="member">Üye (görüntüleme + konum paylaşımı)</option>
+                            <option value="admin">Yönetici (tam yetki)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary btn-sm" id="create-user-btn" onclick="createUserAccount()">Kullanıcıyı Ekle</button>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Kayıtlı Kullanıcılar</div>
+                <div id="user-list-container">
+                    <p style="color: var(--text-muted); font-size: 13px;">Yükleniyor...</p>
+                </div>
+                <p style="color: var(--text-muted); font-size: 12px; margin-top: 12px;">
+                    Erişimi kaldırılan kişi giriş yapsa bile hiçbir veri göremez. Hesabı tamamen silmek için Firebase konsolu → Authentication bölümünü kullanın.
+                </p>
+            </div>
+        </section>
+
+        <!-- SEKME 6: SOSYAL MEDYA -->
+        <section id="social-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Sosyal Medya Paylaşımları</h2>
+                    <p>Yöneticinin eklediği gönderileri beğenip paylaşın ve durumunuzu işaretleyin</p>
+                </div>
+            </div>
+
+            <div class="panel-card admin-only hidden">
+                <div class="panel-title">Yeni Paylaşım Bağlantısı Ekle</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="soc-title">Başlık</label>
+                        <input type="text" id="soc-title" placeholder="Örn: Hafta sonu miting duyurusu">
+                    </div>
+                    <div class="form-group">
+                        <label for="soc-url">Gönderi Bağlantısı</label>
+                        <input type="text" id="soc-url" placeholder="https://www.instagram.com/p/...">
+                    </div>
+                </div>
+                <label class="checkbox-row" for="soc-notify">
+                    <input type="checkbox" id="soc-notify" checked>
+                    <span>Üyelere bildirim gönder</span>
+                </label>
+                <button class="btn-primary btn-sm" onclick="addSocialLink()">Bağlantıyı Ekle</button>
+            </div>
+
+            <div class="panel-card admin-only hidden"><div class="export-bar"><b>Raporu indir:</b><button class="btn-excel btn-sm" onclick="exportSocial('xlsx')">Excel</button><button class="btn-pdf btn-sm" onclick="exportSocial('pdf')">PDF</button></div></div>
+            <div id="social-list"></div>
+
+            <p class="muted" style="margin-top:6px;">
+                Not: Beğeni ve paylaşım bilgisi üyelerin kendi beyanına dayanır; platformlardan otomatik doğrulanmaz.
+            </p>
+        </section>
+
+        <!-- SEKME 7: KATILIM RAPORU (SADECE YÖNETİCİLER) -->
+        <section id="rsvp-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Katılım İstatistikleri</h2>
+                    <p>Üyelerin "Katıldım / Katılmadım" yanıtlarının özeti ve grafikleri</p>
+                </div>
+            </div>
+            <div class="panel-card"><div class="export-bar"><b>Raporu indir:</b><button class="btn-excel btn-sm" onclick="exportRsvp('xlsx')">Excel</button><button class="btn-pdf btn-sm" onclick="exportRsvp('pdf')">PDF</button></div></div>
+            <div id="rsvp-report"></div>
+        </section>
+
+        <!-- SEKME 8: ANKETLER -->
+        <section id="poll-tab" class="hidden">
+            <div class="page-header">
+                <div>
+                    <h2>Anketler</h2>
+                    <p>Hızlı kararlar için oylama; yönetici sonuçları ve oy verenleri görür</p>
+                </div>
+            </div>
+
+            <div class="panel-card admin-only hidden">
+                <div class="panel-title">Yeni Anket Oluştur</div>
+                <div class="form-group">
+                    <label for="poll-q">Soru</label>
+                    <input type="text" id="poll-q" placeholder="Örn: Toplantı hangi gün yapılsın?">
+                </div>
+                <div class="form-group">
+                    <label for="poll-opts">Seçenekler (her satıra bir tane, en fazla 6)</label>
+                    <textarea id="poll-opts" rows="3" placeholder="Cumartesi&#10;Pazar"></textarea>
+                </div>
+                <label class="checkbox-row" for="poll-notify">
+                    <input type="checkbox" id="poll-notify" checked>
+                    <span>Üyelere bildirim gönder</span>
+                </label>
+                <button class="btn-primary btn-sm" onclick="addPoll()">Anketi Yayınla</button>
+            </div>
+
+            <div id="poll-list"></div>
+        </section>
+
+    </main>
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        const LOGO_IMAGE_SRC = ""; // İsteğe bağlı görsel dosya yolu (Örn: "Genel-Merkez.webp")
+
+        // Firebase bağlantı ayarları
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJaNtbJ1efrQDus0MStpNt7KTjmZylmqM",
+            authDomain: "anahtar-28654.firebaseapp.com",
+            databaseURL: "https://anahtar-28654-default-rtdb.firebaseio.com",
+            projectId: "anahtar-28654",
+            storageBucket: "anahtar-28654.firebasestorage.app",
+            messagingSenderId: "263526872653",
+            appId: "1:263526872653:web:5bebf2fb403170ad798e04"
+        };
+
+        function esc(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker kaydedilemedi', e));
+            });
+        }
+
+        let db = null;
+        let auth = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+            auth = firebase.auth();
+        } catch (e) {
+            console.error("Firebase başlatılamadı.", e);
+        }
+
+        let currentUserRole = null;
+        let currentUserLabel = "";
+        let allEvents = {};
+        let rolesData = {};
+        let currentUid = null;
+        let listenersStarted = false;
+        let initialNotifLoaded = false;
+        let lastSeenNotifTimestamp = Number(localStorage.getItem('saha_last_notif_ts') || 0);
+
+        function mountLogos() {
+            const slots = document.querySelectorAll('.logo-slot');
+            const svgHtml = document.getElementById('apart-emblem-template').innerHTML;
+
+            slots.forEach(slot => {
+                if (LOGO_IMAGE_SRC && LOGO_IMAGE_SRC.trim() !== "") {
+                    slot.innerHTML = `<img src="${LOGO_IMAGE_SRC.trim()}" alt="A Parti Logosu" class="brand-logo-img">`;
+                } else {
+                    slot.innerHTML = svgHtml;
+                }
+            });
+        }
+
+        function friendlyAuthError(code) {
+            switch (code) {
+                case 'auth/invalid-email': return 'E-posta adresi geçersiz.';
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                case 'auth/invalid-credential':
+                case 'auth/invalid-login-credentials': return 'E-posta veya şifre hatalı.';
+                case 'auth/too-many-requests': return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.';
+                case 'auth/network-request-failed': return 'İnternet bağlantısı yok veya zayıf.';
+                case 'auth/email-already-in-use': return 'Bu e-posta ile zaten bir hesap var.';
+                case 'auth/weak-password': return 'Şifre çok zayıf (en az 8 karakter kullanın).';
+                case 'auth/operation-not-allowed': return 'Firebase konsolunda E-posta/Şifre girişi etkinleştirilmemiş.';
+                default: return 'İşlem başarısız (' + (code || 'bilinmeyen hata') + ').';
+            }
+        }
+
+        window.onload = async () => {
+            mountLogos();
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('selected-date').value = today;
+            document.getElementById('ev-date').value = today;
+
+            updateNotifPermissionButton();
+
+            if (auth) {
+                initAuth();
+            } else {
+                document.getElementById('login-error').innerText = "Firebase başlatılamadı. Bağlantı ayarlarını kontrol edin.";
+            }
+        };
+
+        function initAuth() {
+            auth.onAuthStateChanged(async (user) => {
+                if (!user) {
+                    document.getElementById('login-screen').classList.remove('hidden');
+                    return;
+                }
+
+                try {
+                    const snap = await db.ref('roles/' + user.uid).once('value');
+                    const profile = snap.val();
+
+                    if (!profile || (profile.role !== 'admin' && profile.role !== 'member')) {
+                        await auth.signOut();
+                        document.getElementById('login-error').innerText =
+                            "Bu hesaba henüz erişim yetkisi verilmemiş. Yöneticinizle iletişime geçin.";
+                        return;
+                    }
+
+                    currentUid = user.uid;
+                    currentUserRole = profile.role;
+                    currentUserLabel = profile.name || user.email;
+
+                    document.getElementById('login-error').innerText = '';
+                    document.getElementById('login-password').value = '';
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('role-badge').innerText =
+                        currentUserLabel + (currentUserRole === 'admin' ? ' · Yönetici' : ' · Üye');
+                    document.getElementById('loc-username').value = currentUserLabel;
+
+                    if (currentUserRole === 'admin') {
+                        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+                    }
+
+                    startRealtimeListeners();
+                } catch (err) {
+                    console.error(err);
+                    await auth.signOut();
+                    document.getElementById('login-error').innerText =
+                        "Veritabanına erişilemedi. İnternet bağlantısını ve veritabanı kurallarını kontrol edin.";
+                }
+            });
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const errorEl = document.getElementById('login-error');
+            const loginBtn = document.getElementById('login-btn');
+
+            if (!email || !pass) {
+                errorEl.innerText = "E-posta ve şifre girin.";
+                return;
+            }
+            if (!auth) {
+                errorEl.innerText = "Firebase başlatılamadı. Bağlantı ayarlarını kontrol edin.";
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.innerText = "Kontrol ediliyor...";
+            errorEl.innerText = "";
+
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+            } catch (err) {
+                errorEl.innerText = friendlyAuthError(err.code);
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerText = "Giriş Yap";
+            }
+        }
+
+        async function forgotPassword() {
+            const email = document.getElementById('login-email').value.trim();
+            const errorEl = document.getElementById('login-error');
+            if (!email) {
+                errorEl.innerText = "Önce e-posta adresinizi yazın, sonra 'Şifremi unuttum'a basın.";
+                return;
+            }
+            try {
+                await auth.sendPasswordResetEmail(email);
+                errorEl.style.color = 'var(--success)';
+                errorEl.innerText = "Şifre sıfırlama bağlantısı e-postanıza gönderildi (spam klasörüne de bakın).";
+            } catch (err) {
+                errorEl.style.color = 'var(--danger)';
+                errorEl.innerText = friendlyAuthError(err.code);
+            }
+        }
+
+        async function changeMyPassword() {
+            const user = auth && auth.currentUser;
+            if (!user || !user.email) return;
+            if (!confirm(user.email + " adresine şifre belirleme bağlantısı gönderilsin mi?")) return;
+            try {
+                await auth.sendPasswordResetEmail(user.email);
+                showToast("Bağlantı Gönderildi", "E-postanızdaki bağlantıdan yeni şifrenizi belirleyin.");
+            } catch (err) {
+                alert(friendlyAuthError(err.code));
+            }
+        }
+
+        function logout() {
+            const done = () => location.reload();
+            if (auth) { auth.signOut().then(done, done); } else { done(); }
+        }
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            if (tabId === 'notifications-tab') {
+                markNotificationsRead();
+                recordNotifReads();
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.body.getAttribute('data-theme');
+            document.body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        }
+
+        // =========================================================================
+        // CANLI VERİ DİNLEYİCİLERİ
+        // =========================================================================
+        function startRealtimeListeners() {
+            if (!db || listenersStarted) return;
+            listenersStarted = true;
+            startExtraListeners();
+
+            // 1. Takvim Etkinlikleri
+            db.ref('events').on('value', (snapshot) => {
+                allEvents = snapshot.val() || {};
+                renderEvents();
+            });
+
+            // 2. Canlı Konumlar
+            db.ref('locations').on('value', (snapshot) => {
+                const locations = snapshot.val() || {};
+                renderLocations(locations);
+            });
+
+            // 3. Kullanıcı ve yetki listesi (sadece yöneticiler okuyabilir)
+            if (currentUserRole === 'admin') {
+                db.ref('roles').on('value', (snapshot) => {
+                    rolesData = snapshot.val() || {};
+                    renderRsvpReport();
+                    renderSocial();
+                    renderUserList();
+                });
+            }
+
+            // 4. Bildirimler
+            db.ref('notifications').limitToLast(25).on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                const list = Object.entries(data)
+                    .map(([id, item]) => ({ id, ...item }))
+                    .sort((a, b) => b.timestamp - a.timestamp);
+
+                renderNotifications(list);
+
+                if (list.length > 0) {
+                    const newest = list[0];
+                    if (initialNotifLoaded && newest.timestamp > lastSeenNotifTimestamp) {
+                        triggerIncomingNotification(newest);
+                    }
+                    if (!initialNotifLoaded) {
+                        initialNotifLoaded = true;
+                        updateUnreadBadge(list);
+                    } else {
+                        updateUnreadBadge(list);
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // BİLDİRİM İŞLEMLERİ
+        // =========================================================================
+        function updateNotifPermissionButton() {
+            const btn = document.getElementById('perm-notif-btn');
+            if (!("Notification" in window)) {
+                btn.classList.add('hidden');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                btn.innerText = "Bildirimler Açık";
+                btn.disabled = true;
+            }
+        }
+
+        function requestNotifPermission() {
+            if (!("Notification" in window)) {
+                alert("Bu tarayıcı cihaz bildirimlerini desteklemiyor; uygulama içi bildirimler çalışacaktır.");
+                return;
+            }
+            Notification.requestPermission().then((perm) => {
+                updateNotifPermissionButton();
+                if (perm === 'granted') {
+                    showToast("Bildirimler Etkinleştirildi", "Yöneticiler bildirim gönderdiğinde uyarı alacaksınız.");
+                }
+            });
+        }
+
+        function triggerIncomingNotification(notif) {
+            showToast(notif.title, notif.message);
+            playNotificationBeep();
+
+            if ("Notification" in window && Notification.permission === "granted") {
+                const nTitle = "A PARTİ | " + notif.title;
+                const nOpts = { body: notif.message, icon: 'icon-192.png' };
+                const fallback = () => { try { new Notification(nTitle, nOpts); } catch (e) { console.warn("Sistem bildirimi gösterilemedi.", e); } };
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.ready.then(reg => reg.showNotification(nTitle, nOpts)).catch(fallback);
+                } else {
+                    fallback();
+                }
+            }
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('live-toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-body').innerText = message;
+            toast.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 6500);
+        }
+
+        function playNotificationBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.18);
+            } catch (e) {}
+        }
+
+        function updateUnreadBadge(list) {
+            const unreadCount = list.filter(n => n.timestamp > lastSeenNotifTimestamp).length;
+            const badge = document.getElementById('notif-badge');
+            if (unreadCount > 0) {
+                badge.innerText = unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function markNotificationsRead() {
+            lastSeenNotifTimestamp = Date.now();
+            localStorage.setItem('saha_last_notif_ts', String(lastSeenNotifTimestamp));
+            document.getElementById('notif-badge').classList.add('hidden');
+        }
+
+        function pushNotificationRecord(title, message) {
+            if (!db) return;
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('tr-TR');
+
+            db.ref('notifications').push({
+                title,
+                message,
+                sender: currentUserLabel,
+                timeStr,
+                dateStr,
+                timestamp: Date.now()
+            });
+        }
+
+        function sendCustomNotification() {
+            if (currentUserRole !== 'admin') return;
+            const title = document.getElementById('notif-custom-title').value.trim();
+            const message = document.getElementById('notif-custom-msg').value.trim();
+
+            if (!title || !message) {
+                alert("Başlık ve mesaj alanlarını doldurun.");
+                return;
+            }
+
+            pushNotificationRecord(title, message);
+            document.getElementById('notif-custom-title').value = '';
+            document.getElementById('notif-custom-msg').value = '';
+            showToast("Bildirim Gönderildi", "Tüm üyelere yayınlandı.");
+        }
+
+        function clearNotifications() {
+            if (currentUserRole !== 'admin') return;
+            if (confirm("Tüm bildirim geçmişini silmek istiyor musunuz?")) {
+                db.ref('notifications').remove().then(() => db.ref('notifReads').remove()).catch(dbErr);
+            }
+        }
+
+        // =========================================================================
+        // KULLANICI YÖNETİMİ (SADECE YÖNETİCİLER)
+        // =========================================================================
+        function countAdmins() {
+            return Object.values(rolesData).filter(p => p && p.role === 'admin').length;
+        }
+
+        function renderUserList() {
+            const container = document.getElementById('user-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const users = Object.entries(rolesData)
+                .map(([uid, p]) => ({ uid, ...p }))
+                .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'tr'));
+
+            if (users.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Kayıtlı kullanıcı yok.</p>`;
+                return;
+            }
+
+            users.forEach(u => {
+                const isSelf = u.uid === currentUid;
+                const roleText = u.role === 'admin' ? 'Yönetici' : 'Üye';
+                const otherRole = u.role === 'admin' ? 'member' : 'admin';
+                const toggleText = u.role === 'admin' ? 'Üye Yap' : 'Yönetici Yap';
+                const actions = isSelf
+                    ? `<span class="row-stamp">(siz)</span>`
+                    : `<button class="btn-secondary btn-sm" onclick="setUserRole('${esc(u.uid)}', '${otherRole}')">${toggleText}</button>
+                       <button class="btn-danger" onclick="removeUserAccess('${esc(u.uid)}')">Erişimi Kaldır</button>`;
+
+                container.innerHTML += `
+                    <div class="list-row">
+                        <div>
+                            <div class="row-title">${esc(u.name || '-')}<span class="row-stamp">${roleText}</span></div>
+                            <div class="row-detail">${esc(u.email || '')}</div>
+                        </div>
+                        <div class="row-actions">${actions}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function getCreatorAuth() {
+            // Yönetici oturumu kapanmasın diye yeni hesap ikinci bir Firebase örneğinde oluşturulur.
+            let app = firebase.apps.find(a => a.name === 'creator');
+            if (!app) app = firebase.initializeApp(firebaseConfig, 'creator');
+            return app.auth();
+        }
+
+        async function createUserAccount() {
+            if (currentUserRole !== 'admin') return;
+
+            const name = document.getElementById('new-user-name').value.trim();
+            const email = document.getElementById('new-user-email').value.trim();
+            const pass = document.getElementById('new-user-pass').value;
+            const role = document.getElementById('new-user-role').value;
+            const btn = document.getElementById('create-user-btn');
+
+            if (!name || !email || !pass) {
+                alert("Ad soyad, e-posta ve geçici şifre zorunludur.");
+                return;
+            }
+            if (pass.length < 8) {
+                alert("Geçici şifre en az 8 karakter olmalıdır.");
+                return;
+            }
+            if (role !== 'admin' && role !== 'member') return;
+
+            btn.disabled = true;
+            btn.innerText = "Ekleniyor...";
+
+            const creator = getCreatorAuth();
+            try {
+                await creator.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                let uid;
+                try {
+                    const cred = await creator.createUserWithEmailAndPassword(email, pass);
+                    uid = cred.user.uid;
+                } catch (err) {
+                    // Hesap daha önce açılmış ve erişimi kaldırılmışsa, aynı şifreyle yeniden yetkilendir.
+                    if (err.code === 'auth/email-already-in-use') {
+                        const cred = await creator.signInWithEmailAndPassword(email, pass);
+                        uid = cred.user.uid;
+                    } else {
+                        throw err;
+                    }
+                }
+
+                await db.ref('roles/' + uid).set({
+                    role, name, email,
+                    createdBy: currentUserLabel,
+                    createdAt: Date.now()
+                });
+
+                document.getElementById('new-user-name').value = '';
+                document.getElementById('new-user-email').value = '';
+                document.getElementById('new-user-pass').value = '';
+                showToast("Kullanıcı Eklendi", name + " artık e-posta ve geçici şifresiyle giriş yapabilir.");
+            } catch (err) {
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-login-credentials') {
+                    alert("Bu e-posta zaten kayıtlı ve girdiğiniz şifre mevcut şifreyle eşleşmiyor. Kişi mevcut şifresini kullanmalı ya da 'Şifremi unuttum' ile yenilemelidir.");
+                } else if (err.code === 'PERMISSION_DENIED' || (err.message && err.message.indexOf('PERMISSION_DENIED') !== -1)) {
+                    alert("Veritabanı kayıt yetkisini reddetti. Kuralları ve yönetici yetkinizi kontrol edin.");
+                } else {
+                    alert(friendlyAuthError(err.code));
+                }
+            } finally {
+                try { await creator.signOut(); } catch (e) {}
+                btn.disabled = false;
+                btn.innerText = "Kullanıcıyı Ekle";
+            }
+        }
+
+        function setUserRole(uid, role) {
+            if (currentUserRole !== 'admin' || uid === currentUid) return;
+            if (role !== 'admin' && role !== 'member') return;
+            const target = rolesData[uid];
+            if (target && target.role === 'admin' && role === 'member' && countAdmins() <= 1) {
+                alert("Sistemde en az 1 yönetici kalmalıdır.");
+                return;
+            }
+            db.ref('roles/' + uid).update({ role }).then(() => {
+                showToast("Yetki Güncellendi", "Kullanıcının yetkisi değiştirildi.");
+            });
+        }
+
+        function removeUserAccess(uid) {
+            if (currentUserRole !== 'admin' || uid === currentUid) return;
+            const target = rolesData[uid] || {};
+            if (target.role === 'admin' && countAdmins() <= 1) {
+                alert("Sistemde en az 1 yönetici kalmalıdır.");
+                return;
+            }
+            if (confirm((target.name || 'Bu kullanıcı') + " için erişim kaldırılsın mı?")) {
+                db.ref('roles/' + uid).remove()
+                    .then(() => db.ref('locations/' + uid).remove())
+                    .then(() => showToast("Erişim Kaldırıldı", "Kullanıcı artık verileri göremez."));
+            }
+        }
+
+        // =========================================================================
+        // TAKVİM & KONUM İŞLEMLERİ
+        // =========================================================================
+        function addEvent() {
+            if (currentUserRole !== 'admin') return;
+
+            const date = document.getElementById('ev-date').value;
+            const time = document.getElementById('ev-time').value;
+            const endTime = document.getElementById('ev-end-time').value;
+            const title = document.getElementById('ev-title').value.trim();
+            const location = document.getElementById('ev-location').value.trim();
+            const desc = document.getElementById('ev-desc').value.trim();
+            const shouldNotify = document.getElementById('ev-send-notif').checked;
+
+            if (!date || !time || !title) {
+                alert("Tarih, saat ve program başlığı zorunludur.");
+                return;
+            }
+
+            const newEvent = {
+                date,
+                time,
+                endTime,
+                title,
+                location,
+                desc,
+                createdBy: currentUserLabel,
+                timestamp: Date.now(),
+                important: document.getElementById('ev-important').checked
+            };
+            if (pendingEventCoords) { newEvent.lat = pendingEventCoords.lat; newEvent.lng = pendingEventCoords.lng; }
+
+            db.ref('events').push(newEvent).then(() => {
+                if (shouldNotify) {
+                    const formattedDate = date.split('-').reverse().join('.');
+                    const locPart = location ? ` (${location})` : '';
+                    pushNotificationRecord(
+                        (newEvent.important ? `ÖNEMLİ: ${title}` : `Yeni Program: ${title}`),
+                        `${formattedDate} Saat ${time}${locPart} — ${desc || 'Takvime eklendi.'}`
+                    );
+                }
+
+                document.getElementById('ev-title').value = '';
+                document.getElementById('ev-location').value = '';
+                document.getElementById('ev-desc').value = '';
+                document.getElementById('ev-important').checked = false;
+                pendingEventCoords = null;
+                document.getElementById('ev-coord-status').innerText = '';
+                document.getElementById('selected-date').value = date;
+                switchTab('calendar-tab', document.querySelectorAll('.nav-item')[0]);
+            });
+        }
+
+        function deleteEvent(eventId) {
+            if (currentUserRole !== 'admin') return;
+            if (confirm("Bu programı silmek istediğinize emin misiniz?")) {
+                db.ref('events/' + eventId).remove().then(() => db.ref('rsvps/' + eventId).remove()).catch(dbErr);
+            }
+        }
+
+        function renderEvents() {
+            const selectedDate = document.getElementById('selected-date').value;
+            const container = document.getElementById('events-container');
+
+            Object.keys(allEvents).forEach(watchOwnRsvp);
+            renderImportantBanner();
+
+            const dayEvents = Object.entries(allEvents)
+                .map(([id, data]) => ({ id, ...data }))
+                .filter(ev => ev.date === selectedDate)
+                .sort((a, b) => a.time.localeCompare(b.time));
+
+            if (dayEvents.length === 0) {
+                container.innerHTML = `<div class="panel-card"><p style="color: var(--text-muted); font-size: 13px;">Seçili tarihte kayıtlı program bulunmuyor.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = dayEvents.map(ev => {
+                const timeHtml = ev.endTime ? `${esc(ev.time)}<span>${esc(ev.endTime)}</span>` : esc(ev.time);
+                const isAdmin = currentUserRole === 'admin';
+                const deleteBtn = isAdmin ? `<button class="btn-danger" onclick="deleteEvent('${ev.id}')">Sil</button>` : '';
+                const my = getMyRsvp(ev.id);
+                const map = mapsLink(ev);
+                let counts = '';
+                if (isAdmin) {
+                    const r = allRsvps[ev.id] || {};
+                    const vals = Object.values(r);
+                    counts = `<span class="rsvp-count">Katıldı: ${vals.filter(v => v.status === 'yes').length} · Katılmadı: ${vals.filter(v => v.status === 'no').length} · Doğrulanan: ${Object.keys(allCheckins[ev.id] || {}).length}</span>`;
+                }
+                return `
+                    <div class="event-row${ev.important ? ' important' : ''}">
+                        <div class="event-time">${timeHtml}</div>
+                        <div class="event-body">
+                            <div class="event-heading">${esc(ev.title)}${ev.important ? '<span class="badge-important">ÖNEMLİ</span>' : ''}</div>
+                            <div class="event-submeta">${esc(ev.location || 'Konum belirtilmedi')} · Kayıt: ${esc(ev.createdBy)}</div>
+                            <div class="event-notes">${esc(ev.desc || '')}</div>
+                            <div class="event-actions">
+                                <button class="btn-yes ${my === 'yes' ? 'active' : ''}" onclick="setRsvp('${ev.id}','yes')">Katıldım</button>
+                                <button class="btn-no ${my === 'no' ? 'active' : ''}" onclick="setRsvp('${ev.id}','no')">Katılmadım</button>
+                                ${getMyCheckin(ev.id) ? '<span class="verified-chip">Konumla doğrulandı ✓</span>' : `<button class="btn-here" onclick="checkIn('${ev.id}')">Buradayım</button>`}
+                                ${map ? `<a class="btn-info" href="${esc(map)}" target="_blank" rel="noopener">Haritada Aç</a>` : ''}
+                                ${isAdmin ? `<button class="btn-wa" onclick="shareEventWhatsApp('${ev.id}')">WhatsApp'ta Paylaş</button>` : ''}
+                                ${counts}
+                            </div>
+                        </div>
+                        ${deleteBtn}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function shareLocation() {
+            const username = document.getElementById('loc-username').value.trim();
+            const note = document.getElementById('loc-note').value.trim();
+            const statusEl = document.getElementById('loc-status');
+
+            if (!username) {
+                alert("Lütfen adınızı ve soyadınızı girin.");
+                return;
+            }
+
+            localStorage.setItem('saha_username', username);
+
+            if (!navigator.geolocation) {
+                alert("Tarayıcı konum servisini desteklemiyor.");
+                return;
+            }
+
+            statusEl.innerText = "Konum alınıyor...";
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                    const dateStr = now.toLocaleDateString('tr-TR');
+                    const safeKey = currentUid;
+
+                    db.ref('locations/' + safeKey).set({
+                        username,
+                        note: note || "Sahada aktif",
+                        lat,
+                        lng,
+                        timeStr,
+                        dateStr,
+                        timestamp: Date.now()
+                    }).then(() => {
+                        statusEl.innerText = "Konum paylaşıldı.";
+                        document.getElementById('loc-note').value = '';
+                        setTimeout(() => statusEl.innerText = '', 4000);
+                    });
+                },
+                () => {
+                    statusEl.innerText = "Konum alınamadı. Tarayıcı konum iznini kontrol edin.";
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        function renderLocations(locationsObj) {
+            const container = document.getElementById('locations-container');
+            container.innerHTML = '';
+
+            const list = Object.values(locationsObj).sort((a, b) => b.timestamp - a.timestamp);
+
+            if (list.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Henüz konum kaydı bulunmuyor.</p>`;
+                return;
+            }
+
+            list.forEach(item => {
+                const mapsUrl = `https://www.google.com/maps?q=${Number(item.lat)},${Number(item.lng)}`;
+                container.innerHTML += `
+                    <div class="list-row">
+                        <div>
+                            <div class="row-title">${esc(item.username)}<span class="row-stamp">${esc(item.dateStr)} · ${esc(item.timeStr)}</span></div>
+                            <div class="row-detail">${esc(item.note)}</div>
+                        </div>
+                        <a href="${mapsUrl}" target="_blank" class="btn-info">Haritada Aç</a>
+                    </div>
+                `;
+            });
+        }
+
+        // =========================================================================
+        // YENİ ÖZELLİKLER: KATILIM, SOSYAL MEDYA, WHATSAPP, ÖNEMLİ ETKİNLİK
+        // =========================================================================
+        const HERO_IMAGE_SRC = ""; // İsteğe bağlı üst banner arka plan görseli (Örn: "banner.jpg")
+
+        let allRsvps = {};      // yönetici: rsvps/{etkinlik}/{uid}
+        let myRsvps = {};       // üye: sadece kendi yanıtları
+        let socialLinks = {};
+        let socialActs = {};    // yönetici: social/acts/{link}/{uid}
+        let mySocial = {};      // üye: sadece kendi beyanları
+        let socialDraft = {};
+        const watchedOwn = {};
+        let pendingEventCoords = null;
+
+        function todayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function fmtDate(d) { return String(d || '').split('-').reverse().join('.'); }
+        function isHttpUrl(u) { return /^https?:\/\//i.test(u || ''); }
+        function dbErr(err) {
+            if (err && String(err.code || err.message || '').indexOf('PERMISSION_DENIED') !== -1) {
+                alert("Veritabanı kuralları bu işleme izin vermiyor. Firebase kurallarına 'rsvps' ve 'social' bölümlerini ekleyin.");
+            } else {
+                console.error(err);
+            }
+        }
+        function applyHero() {
+            if (!HERO_IMAGE_SRC.trim()) return;
+            const url = "url('" + HERO_IMAGE_SRC.trim().replace(/'/g, '%27') + "')";
+            document.querySelectorAll('.hero').forEach(h => { h.style.backgroundImage = url; });
+        }
+        applyHero();
+
+        function mapsLink(ev) {
+            if (ev.lat != null && ev.lng != null) return 'https://www.google.com/maps?q=' + Number(ev.lat) + ',' + Number(ev.lng);
+            if (ev.location) return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ev.location);
+            return '';
+        }
+
+        function startExtraListeners() {
+            if (!db) return;
+            const warn = (what) => (err) => console.warn(what + ' okunamadı', err);
+            startMoreListeners(warn);
+
+            db.ref('social/links').on('value', (s) => {
+                socialLinks = s.val() || {};
+                Object.keys(socialLinks).forEach(watchOwnSocial);
+                renderSocial();
+            }, warn('social/links'));
+
+            if (currentUserRole === 'admin') {
+                db.ref('rsvps').on('value', (s) => {
+                    allRsvps = s.val() || {};
+                    renderEvents();
+                    renderRsvpReport();
+                }, warn('rsvps'));
+                db.ref('social/acts').on('value', (s) => {
+                    socialActs = s.val() || {};
+                    renderSocial();
+                }, warn('social/acts'));
+            }
+        }
+
+        function watchOwnRsvp(eventId) {
+            if (currentUserRole === 'admin' || !currentUid) return;
+            watchOwnCheckin(eventId);
+            const k = 'r_' + eventId;
+            if (watchedOwn[k]) return;
+            watchedOwn[k] = true;
+            db.ref('rsvps/' + eventId + '/' + currentUid).on('value', (s) => {
+                const v = s.val();
+                if (v) myRsvps[eventId] = v.status; else delete myRsvps[eventId];
+                renderEvents();
+            }, () => {});
+        }
+        function watchOwnSocial(linkId) {
+            if (currentUserRole === 'admin' || !currentUid) return;
+            const k = 's_' + linkId;
+            if (watchedOwn[k]) return;
+            watchedOwn[k] = true;
+            db.ref('social/acts/' + linkId + '/' + currentUid).on('value', (s) => {
+                const v = s.val();
+                if (v) mySocial[linkId] = v; else delete mySocial[linkId];
+                renderSocial();
+            }, () => {});
+        }
+        function getMyRsvp(eventId) {
+            if (currentUserRole === 'admin') {
+                const r = allRsvps[eventId];
+                return r && r[currentUid] ? r[currentUid].status : null;
+            }
+            return myRsvps[eventId] || null;
+        }
+        function getMySocial(linkId) {
+            if (currentUserRole === 'admin') {
+                const r = socialActs[linkId];
+                return r && r[currentUid] ? r[currentUid] : null;
+            }
+            return mySocial[linkId] || null;
+        }
+
+        // ---------- KATILIM (RSVP) ----------
+        function setRsvp(eventId, status) {
+            if (!db || !currentUid) return;
+            if (status !== 'yes' && status !== 'no') return;
+            const ref = db.ref('rsvps/' + eventId + '/' + currentUid);
+            if (getMyRsvp(eventId) === status) {
+                ref.remove().catch(dbErr);
+                return;
+            }
+            ref.set({ status, name: currentUserLabel, ts: Date.now() })
+                .then(() => showToast("Yanıtınız Kaydedildi", status === 'yes' ? "Katılım durumunuz: Katıldım" : "Katılım durumunuz: Katılmadım"))
+                .catch(dbErr);
+        }
+
+        function renderImportantBanner() {
+            const box = document.getElementById('important-banner');
+            if (!box) return;
+            const today = todayStr();
+            const list = Object.entries(allEvents)
+                .map(([id, e]) => ({ id, ...e }))
+                .filter(e => e.important && e.date >= today)
+                .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+            box.innerHTML = list.map(e => `
+                <div class="important-banner-item" onclick="goToEventDate('${esc(e.date)}')">
+                    <span class="imp-dot"></span>
+                    <span><strong>ÖNEMLİ:</strong> ${esc(e.title)} — ${esc(fmtDate(e.date))} ${esc(e.time)}${e.location ? ' · ' + esc(e.location) : ''}</span>
+                </div>`).join('');
+        }
+        function goToEventDate(date) {
+            document.getElementById('selected-date').value = date;
+            switchTab('calendar-tab', document.querySelectorAll('.nav-item')[0]);
+            renderEvents();
+        }
+
+        function useMyLocationForEvent() {
+            const st = document.getElementById('ev-coord-status');
+            if (!navigator.geolocation) { st.innerText = "Tarayıcı konum servisini desteklemiyor."; return; }
+            st.innerText = "Konum alınıyor...";
+            navigator.geolocation.getCurrentPosition(
+                (p) => {
+                    pendingEventCoords = { lat: p.coords.latitude, lng: p.coords.longitude };
+                    st.innerText = "Konum eklendi (" + pendingEventCoords.lat.toFixed(4) + ", " + pendingEventCoords.lng.toFixed(4) + ")";
+                },
+                () => { st.innerText = "Konum alınamadı. Konum iznini kontrol edin."; },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        // ---------- WHATSAPP ----------
+        function shareEventWhatsApp(id) {
+            const ev = allEvents[id];
+            if (!ev) return;
+            const lines = [];
+            lines.push((ev.important ? '🚨 ÖNEMLİ ETKİNLİK\n' : '📢 ') + '*' + ev.title + '*');
+            lines.push('📅 ' + fmtDate(ev.date) + '  🕒 ' + ev.time + (ev.endTime ? ' - ' + ev.endTime : ''));
+            if (ev.location) lines.push('📍 ' + ev.location);
+            const m = mapsLink(ev);
+            if (m) lines.push('🗺️ Konum: ' + m);
+            if (ev.desc) lines.push('\n' + ev.desc);
+            window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+        }
+
+        // ---------- KATILIM RAPORU (YÖNETİCİ) ----------
+        function renderRsvpReport() {
+            const box = document.getElementById('rsvp-report');
+            if (!box || currentUserRole !== 'admin') return;
+
+            const users = Object.entries(rolesData).map(([uid, p]) => ({ uid, name: (p && (p.name || p.email)) || uid }));
+            const events = Object.entries(allEvents).map(([id, e]) => ({ id, ...e }))
+                .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+            if (events.length === 0) {
+                box.innerHTML = `<div class="panel-card"><p class="muted">Henüz program kaydı yok.</p></div>`;
+                return;
+            }
+
+            let yesT = 0, noT = 0, expected = 0;
+            const perUser = {};
+            users.forEach(u => { perUser[u.uid] = { name: u.name, yes: 0, no: 0 }; });
+
+            const cards = events.map(ev => {
+                const r = allRsvps[ev.id] || {};
+                const ids = Object.keys(r);
+                const yes = ids.filter(k => r[k] && r[k].status === 'yes');
+                const no = ids.filter(k => r[k] && r[k].status === 'no');
+                const nameOf = k => esc((r[k] && r[k].name) || (rolesData[k] && rolesData[k].name) || k);
+                const none = users.filter(u => !r[u.uid]);
+                yesT += yes.length; noT += no.length; expected += Math.max(users.length, ids.length);
+                ids.forEach(k => { if (perUser[k]) perUser[k][r[k].status === 'yes' ? 'yes' : 'no']++; });
+
+                const total = Math.max(users.length, ids.length) || 1;
+                const yp = (yes.length / total) * 100, np = (no.length / total) * 100;
+                return `
+                <div class="panel-card">
+                    <div class="panel-title">${esc(ev.title)}${ev.important ? '<span class="badge-important">ÖNEMLİ</span>' : ''}
+                        <span class="row-stamp">${esc(fmtDate(ev.date))} · ${esc(ev.time)}</span></div>
+                    <div class="stack">
+                        <div class="seg yes" style="width:${yp}%"></div>
+                        <div class="seg no" style="width:${np}%"></div>
+                    </div>
+                    <div class="legend">
+                        <span><i style="background:var(--success)"></i>Katıldı: <b>${yes.length}</b></span>
+                        <span><i style="background:var(--danger)"></i>Katılmadı: <b>${no.length}</b></span>
+                        <span><i style="background:var(--border-color)"></i>Yanıt vermedi: <b>${none.length}</b></span>
+                        <span><i style="background:var(--c-blue)"></i>Konumla doğrulanan: <b>${Object.keys(allCheckins[ev.id] || {}).length}</b></span>
+                    </div>
+                    <details class="who"><summary>İsimleri göster</summary>
+                        <div><b>Katılanlar:</b> ${yes.length ? yes.map(nameOf).join(', ') : '-'}</div>
+                        <div><b>Katılmayanlar:</b> ${no.length ? no.map(nameOf).join(', ') : '-'}</div>
+                        <div><b>Yanıt vermeyenler:</b> ${none.length ? none.map(u => esc(u.name)).join(', ') : '-'}</div>
+                        <div><b>Konumla doğrulananlar:</b> ${Object.keys(allCheckins[ev.id] || {}).map(k => nameOf(k)).join(', ') || '-'}</div>
+                    </details>
+                </div>`;
+            }).join('');
+
+            const answered = yesT + noT;
+            const rate = answered ? Math.round((yesT / answered) * 100) : 0;
+            const base = expected || 1;
+            const yDeg = (yesT / base) * 360, nDeg = (noT / base) * 360;
+            const donut = `conic-gradient(var(--success) 0deg ${yDeg}deg, var(--danger) ${yDeg}deg ${yDeg + nDeg}deg, var(--border-color) ${yDeg + nDeg}deg 360deg)`;
+
+            const memberRows = Object.values(perUser)
+                .sort((a, b) => b.yes - a.yes)
+                .map(u => {
+                    const w = events.length ? (u.yes / events.length) * 100 : 0;
+                    return `<div class="list-row">
+                        <div style="flex:1;min-width:160px;">
+                            <div class="row-title">${esc(u.name)}</div>
+                            <div class="stack"><div class="seg yes" style="width:${w}%"></div></div>
+                        </div>
+                        <div class="row-detail">Katıldı: <b>${u.yes}</b> · Katılmadı: <b>${u.no}</b> · Toplam program: ${events.length}</div>
+                    </div>`;
+                }).join('');
+
+            box.innerHTML = `
+                <div class="panel-card">
+                    <div class="panel-title">Genel Durum</div>
+                    <div class="rsvp-summary">
+                        <div class="donut" style="background:${donut}"><div class="donut-hole"><b>%${rate}</b><span>katılım</span></div></div>
+                        <div class="stat-grid">
+                            <div class="stat-box"><b>${events.length}</b><span>Program</span></div>
+                            <div class="stat-box"><b style="color:var(--success)">${yesT}</b><span>Katıldı</span></div>
+                            <div class="stat-box"><b style="color:var(--danger)">${noT}</b><span>Katılmadı</span></div>
+                            <div class="stat-box"><b>${Math.max(expected - answered, 0)}</b><span>Yanıtsız</span></div>
+                        </div>
+                    </div>
+                </div>
+                ${cards}
+                <div class="panel-card">
+                    <div class="panel-title">Üye Bazında Katılım</div>
+                    ${memberRows || '<p class="muted">Kullanıcı bulunamadı.</p>'}
+                </div>`;
+        }
+
+        // ---------- SOSYAL MEDYA TAKİBİ ----------
+        function platformOf(url) {
+            try {
+                const h = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+                if (h.includes('instagram')) return 'Instagram';
+                if (h === 'x.com' || h.includes('twitter')) return 'X';
+                if (h.includes('facebook') || h === 'fb.com' || h === 'fb.watch') return 'Facebook';
+                if (h.includes('youtube') || h === 'youtu.be') return 'YouTube';
+                if (h.includes('tiktok')) return 'TikTok';
+                if (h.includes('t.me') || h.includes('telegram')) return 'Telegram';
+                return h;
+            } catch (e) { return 'Bağlantı'; }
+        }
+        function handleKey(platform) { return 'saha_handle_' + platform; }
+        function savedHandle(platform) {
+            try { return localStorage.getItem(handleKey(platform)) || ''; } catch (e) { return ''; }
+        }
+
+        function addSocialLink() {
+            if (currentUserRole !== 'admin') return;
+            const title = document.getElementById('soc-title').value.trim();
+            const url = document.getElementById('soc-url').value.trim();
+            const notify = document.getElementById('soc-notify').checked;
+            if (!title || !url) { alert("Başlık ve bağlantı zorunludur."); return; }
+            if (!isHttpUrl(url)) { alert("Bağlantı http:// veya https:// ile başlamalıdır."); return; }
+            db.ref('social/links').push({
+                title, url, platform: platformOf(url),
+                createdBy: currentUserLabel, timestamp: Date.now()
+            }).then(() => {
+                if (notify) pushNotificationRecord("Yeni Paylaşım: " + title, "Gönderiyi beğenip paylaşarak destek olun. Sosyal Medya sekmesinden işaretleyebilirsiniz.");
+                document.getElementById('soc-title').value = '';
+                document.getElementById('soc-url').value = '';
+                showToast("Bağlantı Eklendi", "Üyeler Sosyal Medya sekmesinde görebilir.");
+            }).catch(dbErr);
+        }
+
+        function deleteSocialLink(id) {
+            if (currentUserRole !== 'admin') return;
+            if (!confirm("Bu bağlantı ve tüm işaretlemeler silinsin mi?")) return;
+            db.ref('social/links/' + id).remove()
+                .then(() => db.ref('social/acts/' + id).remove())
+                .catch(dbErr);
+        }
+
+        function toggleSocial(linkId, field) {
+            if (!db || !currentUid) return;
+            const link = socialLinks[linkId];
+            if (!link) return;
+            const el = document.getElementById('h-' + linkId);
+            const handle = ((el ? el.value : socialDraft[linkId]) || '').trim().replace(/^@+/, '').slice(0, 60);
+            if (!handle) { alert("Önce bu platformdaki hesap adınızı yazın."); return; }
+            try { localStorage.setItem(handleKey(link.platform), handle); } catch (e) {}
+            const cur = getMySocial(linkId) || {};
+            const next = { name: currentUserLabel, handle, liked: !!cur.liked, shared: !!cur.shared, ts: Date.now() };
+            if (field === 'liked' || field === 'shared') next[field] = !next[field];
+            db.ref('social/acts/' + linkId + '/' + currentUid).set(next)
+                .then(() => showToast("Kaydedildi", "Durumunuz yöneticiye iletildi."))
+                .catch(dbErr);
+        }
+
+        function renderSocial() {
+            const box = document.getElementById('social-list');
+            if (!box) return;
+            const links = Object.entries(socialLinks).map(([id, l]) => ({ id, ...l }))
+                .sort((a, b) => b.timestamp - a.timestamp);
+            if (links.length === 0) {
+                box.innerHTML = `<div class="panel-card"><p class="muted">Henüz paylaşım bağlantısı eklenmedi.</p></div>`;
+                return;
+            }
+            const userCount = Object.keys(rolesData).length;
+            box.innerHTML = links.map(l => {
+                const my = getMySocial(l.id) || {};
+                const hv = socialDraft[l.id] != null ? socialDraft[l.id] : (my.handle || savedHandle(l.platform));
+                const safeUrl = isHttpUrl(l.url) ? l.url : '#';
+                let adminPart = '';
+                if (currentUserRole === 'admin') {
+                    const acts = socialActs[l.id] || {};
+                    const arr = Object.values(acts);
+                    const fmt = a => esc(a.name || '-') + (a.handle ? ' (@' + esc(a.handle) + ')' : '');
+                    const liked = arr.filter(a => a.liked), shared = arr.filter(a => a.shared);
+                    const marked = Object.keys(acts);
+                    const notYet = Object.entries(rolesData).filter(([uid]) => marked.indexOf(uid) === -1).map(([uid, p]) => esc((p && (p.name || p.email)) || uid));
+                    const notLiked = arr.filter(a => !a.liked);
+                    adminPart = `
+                        <div class="social-stats">Beğendi: <b>${liked.length}</b> · Paylaştı: <b>${shared.length}</b> · Hesap bildiren: <b>${arr.length}</b>${userCount ? ' / ' + userCount + ' kullanıcı' : ''}</div>
+                        <div class="stack"><div class="seg yes" style="width:${userCount ? (liked.length / userCount) * 100 : 0}%"></div></div>
+                        <div class="social-stats">Beğeni oranı: <b>%${userCount ? Math.round((liked.length / userCount) * 100) : 0}</b></div>
+                        <details class="who"><summary>Kimler işaretledi?</summary>
+                            <div><b>Beğenenler:</b> ${liked.length ? liked.map(fmt).join(', ') : '-'}</div>
+                            <div><b>Paylaşanlar:</b> ${shared.length ? shared.map(fmt).join(', ') : '-'}</div>
+                            <div><b>Hesap bildirip beğenmeyenler:</b> ${notLiked.length ? notLiked.map(fmt).join(', ') : '-'}</div>
+                            <div><b>Henüz işaretlemeyenler:</b> ${notYet.length ? notYet.join(', ') : '-'}</div>
+                        </details>`;
+                }
+                return `
+                <div class="panel-card social-card">
+                    <div class="social-head">
+                        <div>
+                            <div class="row-title">${esc(l.title)} <span class="platform-chip">${esc(l.platform || 'Bağlantı')}</span></div>
+                            <div class="row-detail">${esc(fmtDate(new Date(l.timestamp).toISOString().slice(0, 10)))} · ${esc(l.createdBy || '')}</div>
+                        </div>
+                        <div class="row-actions">
+                            <a class="btn-info" href="${esc(safeUrl)}" target="_blank" rel="noopener">Gönderiyi Aç</a>
+                            ${currentUserRole === 'admin' ? `<button class="btn-danger" onclick="deleteSocialLink('${esc(l.id)}')">Sil</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <input type="text" id="h-${esc(l.id)}" style="max-width:220px;" placeholder="${esc(l.platform || 'Hesap')} kullanıcı adınız"
+                            value="${esc(hv)}" oninput="socialDraft['${esc(l.id)}']=this.value">
+                        <button class="btn-toggle ${my.liked ? 'active' : ''}" onclick="toggleSocial('${esc(l.id)}','liked')">Beğendim</button>
+                        <button class="btn-toggle ${my.shared ? 'active' : ''}" onclick="toggleSocial('${esc(l.id)}','shared')">Paylaştım</button>
+                        <button class="btn-secondary btn-sm" onclick="toggleSocial('${esc(l.id)}',null)">Hesabı Kaydet</button>
+                    </div>
+                    ${adminPart}
+                </div>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // v3: KONUMLA YOKLAMA, OKUNDU BİLGİSİ, ANKET, DIŞA AKTARIM
+        // =========================================================================
+        let allCheckins = {};   // yönetici: checkins/{etkinlik}/{uid}
+        let myCheckins = {};
+        let allReads = {};      // yönetici: notifReads/{bildirim}/{uid}
+        let lastNotifList = [];
+        let polls = {};
+        let allVotes = {};      // yönetici: pollVotes/{anket}/{uid}
+        let myVotes = {};
+        const CHECKIN_BEFORE_MIN = 60;
+        const CHECKIN_AFTER_MIN = 120;
+        const geoCache = {};
+        let checkinBusy = false;
+
+        function startMoreListeners(warn) {
+            db.ref('polls').on('value', (s) => {
+                polls = s.val() || {};
+                Object.keys(polls).forEach(watchOwnVote);
+                renderPolls();
+            }, warn('polls'));
+
+            if (currentUserRole === 'admin') {
+                db.ref('checkins').on('value', (s) => {
+                    allCheckins = s.val() || {};
+                    renderEvents();
+                    renderRsvpReport();
+                }, warn('checkins'));
+                db.ref('notifReads').on('value', (s) => {
+                    allReads = s.val() || {};
+                    renderNotifications(lastNotifList);
+                }, warn('notifReads'));
+                db.ref('pollVotes').on('value', (s) => {
+                    allVotes = s.val() || {};
+                    renderPolls();
+                }, warn('pollVotes'));
+            }
+        }
+
+        function watchOwnCheckin(eventId) {
+            if (currentUserRole === 'admin' || !currentUid) return;
+            const k = 'c_' + eventId;
+            if (watchedOwn[k]) return;
+            watchedOwn[k] = true;
+            db.ref('checkins/' + eventId + '/' + currentUid).on('value', (s) => {
+                const v = s.val();
+                if (v) myCheckins[eventId] = v; else delete myCheckins[eventId];
+                renderEvents();
+            }, () => {});
+        }
+        function watchOwnVote(pollId) {
+            if (currentUserRole === 'admin' || !currentUid) return;
+            const k = 'v_' + pollId;
+            if (watchedOwn[k]) return;
+            watchedOwn[k] = true;
+            db.ref('pollVotes/' + pollId + '/' + currentUid).on('value', (s) => {
+                const v = s.val();
+                if (v && typeof v.choice === 'number') myVotes[pollId] = v.choice; else delete myVotes[pollId];
+                renderPolls();
+            }, () => {});
+        }
+        function getMyCheckin(eventId) {
+            if (currentUserRole === 'admin') {
+                const r = allCheckins[eventId];
+                return r && r[currentUid] ? r[currentUid] : null;
+            }
+            return myCheckins[eventId] || null;
+        }
+        function getMyVote(pollId) {
+            if (currentUserRole === 'admin') {
+                const r = allVotes[pollId];
+                return r && r[currentUid] && typeof r[currentUid].choice === 'number' ? r[currentUid].choice : null;
+            }
+            return typeof myVotes[pollId] === 'number' ? myVotes[pollId] : null;
+        }
+
+        // ---------- KONUMLA YOKLAMA ----------
+        function haversine(lat1, lon1, lat2, lon2) {
+            const R = 6371000, rad = x => x * Math.PI / 180;
+            const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(a));
+        }
+        async function getEventCoords(ev) {
+            if (ev.lat != null && ev.lng != null) return { lat: Number(ev.lat), lng: Number(ev.lng), src: 'koordinat' };
+            if (!ev.location) return null;
+            if (geoCache[ev.id] !== undefined) return geoCache[ev.id];
+            try {
+                const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(ev.location), { headers: { 'Accept-Language': 'tr' } });
+                const j = await r.json();
+                geoCache[ev.id] = (j && j[0]) ? { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon), src: 'adres' } : null;
+            } catch (e) {
+                return null;
+            }
+            return geoCache[ev.id];
+        }
+        function getPosition() {
+            return new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }));
+        }
+        async function checkIn(eventId) {
+            if (checkinBusy || !db || !currentUid) return;
+            const base = allEvents[eventId];
+            if (!base) return;
+            const ev = { id: eventId, ...base };
+            if (!navigator.geolocation) { alert("Tarayıcı konum servisini desteklemiyor."); return; }
+
+            const start = new Date(ev.date + 'T' + ev.time);
+            const end = ev.endTime ? new Date(ev.date + 'T' + ev.endTime) : new Date(start.getTime() + 2 * 3600000);
+            const now = new Date();
+            if (now < new Date(start.getTime() - CHECKIN_BEFORE_MIN * 60000) || now > new Date(end.getTime() + CHECKIN_AFTER_MIN * 60000)) {
+                alert("Yoklama, etkinlikten 1 saat önce başlar ve bitişinden 2 saat sonra kapanır.");
+                return;
+            }
+
+            checkinBusy = true;
+            showToast("Yoklama", "Konumunuz alınıyor...");
+            try {
+                const target = await getEventCoords(ev);
+                if (!target) {
+                    alert("Bu etkinliğin konumu belirlenemedi. Yöneticinin etkinliğe konum (koordinat) eklemesi gerekir.");
+                    return;
+                }
+                let pos;
+                try { pos = await getPosition(); }
+                catch (e) { alert("Konum alınamadı. Tarayıcı konum iznini kontrol edin."); return; }
+
+                const dist = haversine(pos.coords.latitude, pos.coords.longitude, target.lat, target.lng);
+                const allowed = target.src === 'koordinat' ? 300 : 600;
+                const acc = Math.min(pos.coords.accuracy || 0, 100);
+                if (dist > allowed + acc) {
+                    alert("Etkinlik konumundan yaklaşık " + Math.round(dist) + " m uzaktasınız (izin verilen: " + allowed + " m). Etkinlik alanına gelince tekrar deneyin.");
+                    return;
+                }
+
+                await db.ref('checkins/' + eventId + '/' + currentUid).set({
+                    name: currentUserLabel, dist: Math.round(dist), src: target.src, ts: Date.now()
+                });
+                if (getMyRsvp(eventId) !== 'yes') {
+                    await db.ref('rsvps/' + eventId + '/' + currentUid).set({ status: 'yes', name: currentUserLabel, ts: Date.now() });
+                }
+                showToast("Yoklama Alındı", "Konumunuz doğrulandı ve katılımınız kaydedildi.");
+            } catch (err) {
+                dbErr(err);
+            } finally {
+                checkinBusy = false;
+            }
+        }
+
+        // ---------- DUYURU OKUNDU BİLGİSİ ----------
+        function recordNotifReads() {
+            if (!db || !currentUid) return;
+            const key = 'saha_read_' + currentUid;
+            let seen = {};
+            try { seen = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+            lastNotifList.forEach(n => {
+                if (!n.id || seen[n.id]) return;
+                db.ref('notifReads/' + n.id + '/' + currentUid).set({ name: currentUserLabel, ts: Date.now() })
+                    .then(() => {
+                        try {
+                            const cur = JSON.parse(localStorage.getItem(key) || '{}');
+                            cur[n.id] = 1;
+                            localStorage.setItem(key, JSON.stringify(cur));
+                        } catch (e) {}
+                    })
+                    .catch(() => {});
+            });
+        }
+
+        function renderNotifications(list) {
+            lastNotifList = list || [];
+            const container = document.getElementById('notifications-container');
+            if (!container) return;
+
+            if (lastNotifList.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Henüz bildirim bulunmuyor.</p>`;
+                return;
+            }
+
+            const isAdmin = currentUserRole === 'admin';
+            const users = Object.entries(rolesData);
+
+            container.innerHTML = lastNotifList.map(item => {
+                let readPart = '';
+                if (isAdmin) {
+                    const rd = allReads[item.id] || {};
+                    const rids = Object.keys(rd);
+                    const total = users.length;
+                    const pct = total ? Math.min(100, Math.round(rids.length / total * 100)) : 0;
+                    const readNames = rids.map(k => esc((rd[k] && rd[k].name) || (rolesData[k] && rolesData[k].name) || k));
+                    const unread = users.filter(([uid]) => !rd[uid]).map(([uid, p]) => esc((p && (p.name || p.email)) || uid));
+                    readPart = `
+                        <div class="social-stats">Okundu: <b>${rids.length}</b>${total ? ' / ' + total : ''} (%${pct})</div>
+                        <div class="stack"><div class="seg yes" style="width:${pct}%"></div></div>
+                        <details class="who"><summary>Kimler okudu?</summary>
+                            <div><b>Okuyanlar:</b> ${readNames.length ? readNames.join(', ') : '-'}</div>
+                            <div><b>Okumayanlar:</b> ${unread.length ? unread.join(', ') : '-'}</div>
+                        </details>`;
+                }
+                return `
+                    <div class="list-row">
+                        <div style="flex:1;min-width:200px;">
+                            <div class="row-title">${esc(item.title)}<span class="row-stamp">${esc(item.dateStr)} · ${esc(item.timeStr)}</span></div>
+                            <div class="row-detail">${esc(item.message)} — <strong>${esc(item.sender)}</strong></div>
+                            ${readPart}
+                        </div>
+                    </div>`;
+            }).join('');
+
+            const tab = document.getElementById('notifications-tab');
+            if (tab && !tab.classList.contains('hidden')) recordNotifReads();
+        }
+
+        // ---------- ANKET / OYLAMA ----------
+        function addPoll() {
+            if (currentUserRole !== 'admin') return;
+            const question = document.getElementById('poll-q').value.trim();
+            const options = document.getElementById('poll-opts').value.split('\n').map(s => s.trim().slice(0, 80)).filter(Boolean);
+            const notify = document.getElementById('poll-notify').checked;
+            if (!question) { alert("Anket sorusunu yazın."); return; }
+            if (options.length < 2 || options.length > 6) { alert("Seçenekleri her satıra bir tane olacak şekilde yazın (en az 2, en fazla 6)."); return; }
+            db.ref('polls').push({
+                question: question.slice(0, 200), options, closed: false,
+                createdBy: currentUserLabel, timestamp: Date.now()
+            }).then(() => {
+                if (notify) pushNotificationRecord("Yeni Anket: " + question.slice(0, 80), "Anketler sekmesinden oyunuzu kullanın.");
+                document.getElementById('poll-q').value = '';
+                document.getElementById('poll-opts').value = '';
+                showToast("Anket Yayınlandı", "Üyeler Anketler sekmesinde görebilir.");
+            }).catch(dbErr);
+        }
+        function votePoll(pollId, idx) {
+            const p = polls[pollId];
+            if (!p || p.closed || !db || !currentUid) return;
+            const ref = db.ref('pollVotes/' + pollId + '/' + currentUid);
+            if (getMyVote(pollId) === idx) { ref.remove().catch(dbErr); return; }
+            ref.set({ choice: idx, name: currentUserLabel, ts: Date.now() })
+                .then(() => showToast("Oyunuz Kaydedildi", "Teşekkürler."))
+                .catch(dbErr);
+        }
+        function togglePollClosed(pollId, closed) {
+            if (currentUserRole !== 'admin') return;
+            db.ref('polls/' + pollId).update({ closed: !!closed }).catch(dbErr);
+        }
+        function deletePoll(pollId) {
+            if (currentUserRole !== 'admin') return;
+            if (!confirm("Bu anket ve tüm oyları silinsin mi?")) return;
+            db.ref('polls/' + pollId).remove().then(() => db.ref('pollVotes/' + pollId).remove()).catch(dbErr);
+        }
+        function renderPolls() {
+            const box = document.getElementById('poll-list');
+            if (!box) return;
+            const list = Object.entries(polls).map(([id, p]) => ({ id, ...p })).sort((a, b) => b.timestamp - a.timestamp);
+            if (list.length === 0) {
+                box.innerHTML = `<div class="panel-card"><p class="muted">Henüz anket yok.</p></div>`;
+                return;
+            }
+            const isAdmin = currentUserRole === 'admin';
+            const userCount = Object.keys(rolesData).length;
+
+            box.innerHTML = list.map(p => {
+                const opts = Array.isArray(p.options) ? p.options : Object.values(p.options || {});
+                const my = getMyVote(p.id);
+                const closed = !!p.closed;
+                const btns = opts.map((o, i) =>
+                    `<button class="btn-poll ${my === i ? 'active' : ''}" ${closed ? 'disabled' : ''} onclick="votePoll('${esc(p.id)}',${i})">${esc(o)}</button>`
+                ).join('');
+
+                let adminPart = '';
+                if (isAdmin) {
+                    const votes = allVotes[p.id] || {};
+                    const vids = Object.keys(votes);
+                    const rows = opts.map((o, i) => {
+                        const who = vids.filter(k => votes[k] && votes[k].choice === i);
+                        const pct = vids.length ? Math.round(who.length / vids.length * 100) : 0;
+                        return `<div class="poll-result">
+                            <div class="row-title">${esc(o)} <span class="row-stamp">${who.length} oy · %${pct}</span></div>
+                            <div class="stack"><div class="seg yes" style="width:${pct}%"></div></div>
+                            ${who.length ? `<div class="row-detail">${who.map(k => esc(votes[k].name || k)).join(', ')}</div>` : ''}
+                        </div>`;
+                    }).join('');
+                    adminPart = `
+                        <div style="margin-top:14px;">${rows}
+                            <div class="social-stats">Oy kullanan: <b>${vids.length}</b>${userCount ? ' / ' + userCount + ' kullanıcı' : ''}</div>
+                        </div>
+                        <div class="event-actions">
+                            <button class="btn-secondary btn-sm" onclick="togglePollClosed('${esc(p.id)}',${closed ? 'false' : 'true'})">${closed ? 'Anketi Yeniden Aç' : 'Anketi Kapat'}</button>
+                            <button class="btn-danger" onclick="deletePoll('${esc(p.id)}')">Sil</button>
+                        </div>`;
+                }
+
+                return `
+                <div class="panel-card">
+                    <div class="panel-title">${esc(p.question)} <span class="platform-chip">${closed ? 'Kapalı' : 'Açık'}</span></div>
+                    <div class="poll-options">${btns}</div>
+                    <div class="row-detail">${my !== null ? 'Oyunuz kaydedildi. Değiştirmek için başka bir seçeneğe, geri çekmek için aynı seçeneğe tekrar basın.' : (closed ? 'Bu anket kapandı.' : 'Henüz oy kullanmadınız.')}</div>
+                    ${adminPart}
+                </div>`;
+            }).join('');
+        }
+
+        // ---------- EXCEL / PDF DIŞA AKTARIM ----------
+        function buildRsvpSheets() {
+            const users = Object.entries(rolesData).map(([uid, p]) => ({ uid, name: (p && (p.name || p.email)) || uid, email: (p && p.email) || '' }));
+            const events = Object.entries(allEvents).map(([id, e]) => ({ id, ...e }))
+                .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+            const summary = [], detail = [];
+            events.forEach(ev => {
+                const r = allRsvps[ev.id] || {};
+                const ck = allCheckins[ev.id] || {};
+                const vals = Object.values(r);
+                const yes = vals.filter(v => v.status === 'yes').length;
+                const no = vals.filter(v => v.status === 'no').length;
+                const none = users.filter(u => !r[u.uid]).length;
+                const rate = (yes + no) ? Math.round(yes / (yes + no) * 100) : 0;
+                summary.push([fmtDate(ev.date), ev.time || '', ev.title || '', ev.important ? 'Evet' : 'Hayır', yes, no, none, Object.keys(ck).length, rate]);
+                users.forEach(u => {
+                    const st = r[u.uid] ? (r[u.uid].status === 'yes' ? 'Katıldı' : 'Katılmadı') : 'Yanıt yok';
+                    detail.push([fmtDate(ev.date), ev.time || '', ev.title || '', u.name, u.email, st, ck[u.uid] ? 'Evet' : 'Hayır']);
+                });
+            });
+            return [
+                { name: 'Etkinlik Ozeti', head: ['Tarih', 'Saat', 'Etkinlik', 'Önemli', 'Katıldı', 'Katılmadı', 'Yanıt Yok', 'Konumla Doğrulanan', 'Katılım Oranı (%)'], rows: summary },
+                { name: 'Katilim Detay', head: ['Tarih', 'Saat', 'Etkinlik', 'Kullanıcı', 'E-posta', 'Yanıt', 'Konumla Doğrulandı'], rows: detail }
+            ];
+        }
+        function buildSocialSheets() {
+            const users = Object.entries(rolesData).map(([uid, p]) => ({ uid, name: (p && (p.name || p.email)) || uid }));
+            const links = Object.entries(socialLinks).map(([id, l]) => ({ id, ...l })).sort((a, b) => b.timestamp - a.timestamp);
+            const summary = [], detail = [];
+            links.forEach(l => {
+                const acts = socialActs[l.id] || {};
+                const arr = Object.values(acts);
+                summary.push([l.title || '', l.platform || '', l.url || '', arr.filter(a => a.liked).length, arr.filter(a => a.shared).length, arr.length, users.length]);
+                users.forEach(u => {
+                    const a = acts[u.uid];
+                    detail.push([l.title || '', l.platform || '', u.name, a && a.handle ? '@' + a.handle : '', a ? (a.liked ? 'Evet' : 'Hayır') : '', a ? (a.shared ? 'Evet' : 'Hayır') : '', a ? 'İşaretledi' : 'İşaretlemedi']);
+                });
+            });
+            return [
+                { name: 'Sosyal Medya Ozet', head: ['Başlık', 'Platform', 'Bağlantı', 'Beğenen', 'Paylaşan', 'İşaretleyen', 'Kullanıcı Sayısı'], rows: summary },
+                { name: 'Sosyal Medya Detay', head: ['Başlık', 'Platform', 'Kullanıcı', 'Hesap', 'Beğendi', 'Paylaştı', 'Durum'], rows: detail }
+            ];
+        }
+        function downloadBlob(name, blob) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        }
+        function exportExcel(filename, sheets) {
+            if (window.XLSX) {
+                const wb = XLSX.utils.book_new();
+                sheets.forEach(s => {
+                    const ws = XLSX.utils.aoa_to_sheet([s.head, ...s.rows]);
+                    ws['!cols'] = s.head.map((h, i) => ({
+                        wch: Math.min(45, Math.max(String(h).length, ...s.rows.map(r => String(r[i] == null ? '' : r[i]).length)) + 2)
+                    }));
+                    XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+                });
+                XLSX.writeFile(wb, filename + '.xlsx');
+                return;
+            }
+            // Yedek: Excel'in açabildiği CSV (Türkçe karakter + noktalı virgül)
+            const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const csv = sheets.map(s => [q(s.name), s.head.map(q).join(';'), ...s.rows.map(r => r.map(q).join(';'))].join('\r\n')).join('\r\n\r\n');
+            downloadBlob(filename + '.csv', new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+        }
+        function exportPdf(title, sheets) {
+            const w = window.open('', '_blank');
+            if (!w) { alert("Açılır pencere engellendi. Tarayıcıda bu site için açılır pencerelere izin verin."); return; }
+            const tables = sheets.map(s => `<h2>${esc(s.name)}</h2><table><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
+            w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h1{font-size:20px}h2{font-size:15px;margin-top:22px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#dbe6fa}@media print{@page{size:A4 landscape;margin:12mm}}</style></head><body><h1>${esc(title)}</h1><p>Oluşturulma: ${esc(new Date().toLocaleString('tr-TR'))}</p>${tables}</body></html>`);
+            w.document.close();
+            w.focus();
+            setTimeout(() => w.print(), 500);
+        }
+        function exportRsvp(fmt) {
+            if (currentUserRole !== 'admin') return;
+            const sheets = buildRsvpSheets();
+            if (fmt === 'pdf') exportPdf('Katılım Raporu', sheets); else exportExcel('katilim-raporu-' + todayStr(), sheets);
+        }
+        function exportSocial(fmt) {
+            if (currentUserRole !== 'admin') return;
+            const sheets = buildSocialSheets();
+            if (fmt === 'pdf') exportPdf('Sosyal Medya Raporu', sheets); else exportExcel('sosyal-medya-raporu-' + todayStr(), sheets);
+        }
+    </script>
+</body>
+</html>

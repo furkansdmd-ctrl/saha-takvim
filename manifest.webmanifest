@@ -1,11 +1,11 @@
 {
   "name": "Saha Koordinasyon & Takvim Sistemi",
   "short_name": "Saha Takvim",
-  "description": "Saha koordinasyon, takvim, canlı konum ve bildirim sistemi",
+  "description": "Saha programı, katılım, anket ve duyuru takibi",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
   "background_color": "#132642",
   "theme_color": "#132642",
   "lang": "tr",
